@@ -1,59 +1,123 @@
 ---
 title: 'Runbooks'
-description: 'Write an end-to-end workflow in plain language and let June run it on demand, on a schedule, or when a chat, request or Jira ticket matches.'
+description: 'Build a repeatable workflow from instructions, choose its tools and approvals, test it and follow each run.'
 ---
 
-A runbook is an end-to-end workflow that June runs on its own once it starts. You describe the process in plain language, along with the actions June may take, and June follows it whenever one of its triggers fires: on demand, on a schedule, or when a chat, employee request or Jira ticket matches. See [Triggers](#triggers).
+A runbook tells June how to complete a repeatable task. You choose what starts it, which tools it can use and what success looks like. For example, a runbook can take an email address, use a browser tool to invite that person to an app, then email IT the result.
 
-Runbooks live in the sidebar under **Intelligence** > **Runbooks**.
-
-<Frame caption="The Runbooks page: drafts with their status, and your saved runbooks.">
-  <img src="/images/agents/runbooks-overview.png" alt="The Runbooks page showing Drafts with status chips such as Validated draft, Couldn't finish and Needs review, and Your runbooks with trigger, tool count, search and a plus button." />
-</Frame>
-
-## Triggers
-
-A trigger decides when June can use the runbook. A runbook has 1 to 10 triggers.
-
-- **Manual:** runs when someone clicks **Run now**. One per runbook.
-- **Schedule:** runs daily, weekly, monthly or on a custom schedule, at most once per day, in the time zone you pick. For weekdays, use a custom schedule.
-- **Agent task:** June offers the runbook with a **Start** button when an IT user asks in the Agent or works an IT request. Describe when it applies.
-- **Employee Request:** runs when an eligible employee's request matches.
-  - Choose all employees or set conditions such as type, department, group or location, with exclusions.
-  - Each action can have an approval chain, off by default: the requester's manager or named people, with any or all approvers, nudges and escalation.
-- **Jira:** runs when a Jira ticket matching your conditions is created. Pick a Jira site and project, then add conditions. All must match.
-
-**Manual** and **Schedule** can be combined. **Agent task**, **Employee Request** and **Jira** each stand alone. Jira must be connected and synced, or the condition choices don't load. If a scheduled run is still unfinished when the next is due, June skips the new one.
-
-Switching a runbook to **Employee Request** clears its instructions, tools and other triggers. June asks you to confirm first.
+Open **Intelligence** > **Runbooks**. **Runbooks** lists your drafts and published workflows. **Templates** offers starting points. **Runs** shows what happened when a runbook ran.
 
 ## Create a runbook
 
 <Steps>
-  <Step title="Start">
-    Click **New Runbook**, or pick a Quick start, and name it.
+  <Step title="Start a draft">
+    Choose **New Runbook** or open a template. In **Overview**, name the runbook and choose its trigger. You can also ask June to draft a runbook in chat. Open that draft and use **Ask June** there to make changes. The editor saves your work as you go.
   </Step>
-  <Step title="Add triggers">
-    Add one or more triggers from the list above.
+  <Step title="Choose what starts it">
+    For an on-demand workflow, choose **Manual**. Under **Inputs**, select **Add input** for each value the person running it must supply. For the invitation example, add a **Text** input called “Invitee email”. See [Triggers](#triggers) for schedules and events.
   </Step>
-  <Step title="Write instructions">
-    Describe what June should do, which constraints matter, and what the result should contain.
+  <Step title="Write the instructions and add tools">
+    Describe the steps in order, including what to do if a step fails. Choose **Insert tool** or type `/` to insert a built-in or published custom tool. For the example, insert the invitation tool and the email tool. Tell June to send the completion email only after the website confirms the invite.
   </Step>
-  <Step title="Add actions">
-    Type `/` to insert a tool that changes something and set its inputs, or leave an input to be worked out when the runbook runs. A new action runs without asking (**Autonomous**, the default), except in the cases listed in [When June acts without asking](/agents/agent#when-june-acts-without-asking). Turn off **Autonomous** to require approval each time. If June needs a write action you didn't place, it asks for approval each time. Looking things up needs no setup. See [Tools](/agents/tools).
+  <Step title="Choose how each action runs">
+    Open a tool under **Tools & agents**. Set any fixed values, such as the recipient of the completion email. Leave the invitee's address for the runbook to fill from its trigger input. Choose the approval mode for each write. You can also add an agent for a step that requires judgment. See [Tools, agents and approvals](#tools-agents-and-approvals).
   </Step>
-  <Step title="Check and publish">
-    **Save Draft** saves without checks. **Validate** checks only. **Publish** checks, then publishes and activates if every check passes. If a check fails, the runbook stays a draft.
+  <Step title="Generate and test">
+    Choose **Generate**. June turns your instructions into TypeScript, writes tests and checks which paths they cover. Choose **Follow June** to watch. If June asks how to handle a case, answer in the editor. You can [inspect the generated code](#read-and-change-the-generated-code) or try the workflow in **Playground** before publishing.
+  </Step>
+  <Step title="Publish and run">
+    Choose **Publish** and review **What it may do**, including the tools and approvals for each agent. Publishing activates the triggers. For a Manual trigger, choose **Run now**, enter the requested values and open the run to see the result.
   </Step>
 </Steps>
 
-### Quick starts
+## Triggers
 
-Quick starts are ready-made runbooks on the Runbooks page, shown when you have matching data. Most run every Monday at 2:00 PM Eastern, and you can also run them manually. When Slack has a notifications channel, they add a summary to IT. On a software app's **Runbooks** tab, **New runbook** > **Start with a template** offers two more, **Software Usage Report** and **Software Usage Employee Survey** (needs Slack).
+| Trigger | When it runs | What you configure |
+|---|---|---|
+| **Manual** | Someone chooses **Run now**. | With Manual as the only trigger, add up to 10 inputs. Each one is required when starting a run. Choose text, number, yes or no, date or file. |
+| **Schedule** | A recurring time in the time zone you choose. | Choose a daily, weekly, monthly or custom schedule, at most once a day. |
+| **Employee Request** | An eligible employee's request matches your description. | Describe which requests qualify and choose the eligible employees, groups, departments or locations. Select tools available for [employee self-service](/agents/tools#employee-self-service). |
+| **Jira** | A new Jira ticket meets all the conditions. | Connect and sync Jira, then select a site, project and conditions. |
+
+<Frame caption="A Manual trigger asks for the invitee’s email each time someone starts the runbook.">
+  <img src="/images/agents/runbooks-overview.png" alt="Manual trigger with a text input named Invitee email and controls to add another input or trigger." />
+</Frame>
+
+You can combine **Manual** and **Schedule** for a workflow that uses the same instructions on demand and on a schedule. Adding a schedule removes the manual inputs because a scheduled run has nobody to fill them in. **Employee Request** and **Jira** each run as a standalone trigger. Older runbooks may also show an **Agent task** trigger.
+
+## Tools, agents and approvals
+
+Add a tool when you know which action should run. Add an agent when a step needs to interpret information, such as deciding whether a ticket has enough detail. Give the agent a task, the values it receives and the result it should return. It can share the runbook's tools or have its own selection.
+
+For a write tool, choose who can authorize the action.
+
+| Setting | What happens during a run |
+|---|---|
+| **Autonomous** | June performs the configured action using the allowed inputs. |
+| **June users** | June pauses for someone who has permission to approve this tool. |
+| **Approver(s)** | June asks the people in the approval chain. The steps run in order. |
+
+<Frame caption="Both tools in this invitation runbook are set to Autonomous.">
+  <img src="/images/agents/runbook-tools-and-agents.png" alt="Tools and agents section showing Invite a teammate with the Member role and Send a completion email to the IT team. Both actions are autonomous." />
+</Frame>
+
+For an **Employee Request**, you can use the requester's manager or named people as approvers. Choose whether any or all must approve each step, and configure reminders or escalation where needed. See [Requests](/help-desk/requests).
+
+## Quick starts
+
+Open **Runbooks** > **Templates** and search for the workflow you need. Templates appear when your organization has the relevant data or integrations. Choose one to start with its instructions and triggers already filled in. Templates you've used are marked **Added**.
+
+For a workflow tied to one software app, open that app's **Runbooks** tab. Its templates include **Software Usage Report** and **Software Usage Employee Survey**. See [Unused licenses](/software/unused-licenses#ask-before-you-remove).
 
 ### Example: find devices that stopped checking in
 
-Open **Devices Missing Check-In** from Quick starts. It arrives with a Manual trigger, a weekly schedule and instructions already filled in. Change the schedule or time zone if you need to, validate it, and test it in the playground. Choose the mock result for the Slack summary so nothing real is sent. Then publish. Use **Run now** to try it at once. Each Monday after that, June runs it, and if Slack has a notifications channel, IT gets a summary there.
+Choose **Devices Missing Check-In** in **Templates**. Review its Manual trigger, weekly schedule and time zone. Generate the draft and open **Playground**. Try a lookup that returns a missing device, then simulate the Slack summary to check what IT would receive. Publish when the result is right.
+
+## Read and change the generated code
+
+Open **Code** > `main.ts` to see what the runbook executes. The **Diagram** follows the same code. Select a branch or tool call in the diagram to jump to its line. For example, this runbook looks up devices that missed a check-in and returns a summary for IT.
+
+```typescript
+import { search } from "june";
+
+export default async function main() {
+  const devices = await search<{ name: string }>(
+    "Find devices that haven't checked in for 30 days",
+    {},
+    { fields: { name: "string" } }
+  );
+
+  if (devices.length === 0) return { summary: "No devices matched." };
+  return { summary: devices.map(device => device.name).join(", ") };
+}
+```
+
+To change the cutoff to 14 days, edit **Instructions** and choose **Update code**. You can also edit `main.ts` directly in a draft, then choose **Update Instructions** to bring the description up to date. Publish the draft when you want future runs to use the change.
+
+## Test before you publish
+
+Open **Code** > `main.test.ts` and choose **Run tests**. For the device example, check both an empty search and one that returns devices. The tests supply the responses. June can also try the generated workflow with live reads and simulated writes. When the editor offers **See the run**, open it to inspect the data June found and the actions it would have taken.
+
+Use **Playground** when you want to choose what a step returns. In the invitation example, try a successful invite and a refused invite. Check that only the successful path reaches the completion email. You can [keep either outcome as a repeatable test](/agents/runbook-playground#keep-a-scenario-as-a-test).
+
+## Run history
+
+Go to **Runbooks** > **Runs** for runs across your workspace, or open one published runbook's **Runs** tab for its own live runs. Open a run to inspect the starting input, steps, result and any error. A waiting step shows what June needs, such as an approval or a reply. If a runbook uses a browser tool and an earlier run is active, **Queue run** lets you start another when its turn comes. Open a queued run to see why it is waiting. A browser tool step can include its session recording.
+
+Use the diagram to see which path the run took. After a completed run, June can summarize what it learned. If June fixes the workflow during a live run, the run shows what changed and which test covers it. A published fix applies to later runs. Open the change to inspect it or choose **Undo** when available.
+
+## Statuses and lifecycle
+
+- **Draft.** The editor saves changes as you work. Choose **Update code** after changing instructions or triggers if June prompts you. Your edits take effect for future runs when you publish.
+- **Active.** The published version runs on its configured triggers. **Deactivate** pauses new starts. To end a run already in progress, open that run and use its stop action.
+- **Inactive.** Activate the published runbook when you want its triggers to start it again.
+- **Deleted.** June keeps run history and lets you restore the runbook. Finish or stop unfinished runs before deleting it.
+
+Use **Revision history** to compare two published versions, including their instructions, tools, approvals and code. In an older runbook, **Restore** opens the selected version in the editor. Older runbooks with **What June learned** also let you add notes and restore an earlier version of those notes.
+
+## What runbooks produce
+
+Open the result of a run to see what June found, changed or returned. Your instructions can ask June to save findings, produce a file, or send a [reachout](/agents/reachouts) and act on the replies. When a tool returns a file, later steps can use it, for example as an attachment in a completion email.
 
 ## Who can do what
 
@@ -69,70 +133,29 @@ Open **Devices Missing Check-In** from Quick starts. It arrives with a Manual tr
 
 **Create runbooks** lets someone edit their own unpublished new drafts. Editing someone else's draft, or a draft of an existing runbook, needs **Edit runbooks**. To let a teammate edit but not publish, give a custom role those two permissions without **Publish & activate runbooks**. See [Members and roles](/admin/roles).
 
-## Test before you publish
-
-Click **Test** on a runbook to open the playground. Choose how to simulate a start, such as a test employee request, a scheduled run, an agent task or a Jira ticket.
-
-- Actions that change something ask whether to use a mock result, run the real action after you confirm, or reject it.
-- Approvals are simulated, and no approval request is sent.
-
-## Statuses and lifecycle
-
-A runbook is:
-
-- **Active:** its triggers are live.
-- **Inactive:** its triggers are off. New runbooks start inactive until published. Restored runbooks stay inactive until you activate them.
-- **Deleted:** its triggers stopped. Run history is kept, and you can restore it.
-
-A draft can be:
-
-- **Needs review:** an action needs to be placed in the instructions or confirmed.
-- **Needs a change:** a check found a problem.
-- **Couldn't finish:** the check didn't complete. Validate again.
-
-Other things to know:
-
-- **Stop runbook** ends a run. The run records who stopped it.
-- **Edit** opens a draft of the published runbook. The published version doesn't change until you publish.
-- Deactivating stops the triggers. **Delete** is blocked while any run is unfinished.
-- **Revision history** lists versions. Restoring one opens it in the editor, and you save to apply it. This needs **Edit runbooks**.
-
-## What runbooks produce
-
-**What June learned** on a runbook's page holds notes June keeps from each test and real run. Your instructions always come first, and you can add notes or restore an earlier version.
-
-A runbook can save what it finds as findings, which you can filter by status and severity. It can also send employees a [reachout](/agents/reachouts) by Slack or email.
-
-When a manual, scheduled or Jira run fails, June posts the runbook name with **Open in June** in your Slack notifications channel. See [Slack](/integrations/slack).
-
-## Run history
-
-**Runbooks** > **Run history** lists every run. Switch views to see manual and scheduled runs, runs started by Jira tickets, or runs from requests and chats. Scheduled runs show **Automatic**. A lock marks a **Private run**, visible only to the person who started it. A run from an employee request opens the request in [Requests](/help-desk/requests).
-
 ## If something looks wrong
 
 <AccordionGroup>
-  <Accordion title="Publish didn't work">
-    Open the validation panel. **Changes needed** must be fixed, and **Review** items need a look. If the runbook changed after validation, or the available tools changed, validate again. A tool from an unconnected integration blocks validation until you connect it.
+  <Accordion title="The editor shows Saved, but I can't run the workflow">
+    **Saved** means the draft exists. Add its instructions and tools, generate it, then review any outstanding questions or checks. Try it in **Playground**. **Run now** starts an active, published runbook with a Manual trigger.
   </Accordion>
-  <Accordion title="Run now is greyed out">
-    The runbook is inactive, it has no Manual trigger, or another manual or scheduled run is queued, running or waiting. Finish or stop that run first.
+  <Accordion title="I see Validate or Upgrade runbook in my editor">
+    You're viewing an older runbook. Choose **Upgrade runbook** > **Upgrade and generate** to generate and test a workflow from its draft instructions. Review the draft before publishing. The existing published version continues to run until you publish the upgrade.
   </Accordion>
   <Accordion title="Employees' requests don't use my runbook">
-    It must be active, with an **Employee Request** trigger, and the employee must match the eligible employees. Every action must be marked **Available for self-service**. See [Tools](/agents/tools#employee-self-service).
+    Check that the runbook is active, the request matches its **Employee Request** trigger and the requester is eligible. Each action must be available for self-service. See [Tools](/agents/tools#employee-self-service).
   </Accordion>
 </AccordionGroup>
 
 ## FAQ
 
 <AccordionGroup>
-  <Accordion title="Which tools can a runbook use?">
-    Any tool from a connected integration, and your custom tools. Employee Request runbooks can use only self-service tools. Published runbooks use their own configured tools, not the viewer's role.
+  <Accordion title="Which tools can a published runbook use?">
+    The runbook uses the tools and approvals you reviewed at publication. An agent inside the runbook can use the tools assigned to it. To add another tool, edit the draft, add the tool and publish the change. For an Employee Request, choose a tool available for self-service.
   </Accordion>
 </AccordionGroup>
 
 ## Related
 
-- [Agent](/agents/agent), [Tools](/agents/tools), [Context and memory](/agents/context-and-memory)
-- [Jira](/integrations/jira) and [Requests](/help-desk/requests)
-- [Members and roles](/admin/roles)
+- [Runbook playground](/agents/runbook-playground) and [Tools](/agents/tools)
+- [Agent](/agents/agent), [Requests](/help-desk/requests) and [Members and roles](/admin/roles)

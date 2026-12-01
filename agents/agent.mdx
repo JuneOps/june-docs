@@ -8,7 +8,7 @@ The Agent is June's assistant. You ask in plain language, in the web app or in S
 ## How the pieces fit
 
 - [Agent](/agents/agent): where you and your employees talk to June, and where approvals happen.
-- [Tools](/agents/tools): the actions June can take, and which roles can use each one.
+- [Tools](/agents/tools): the built-in actions June can take, the custom API and browser tools you publish, and which roles can use each one.
 - [Context and memory](/agents/context-and-memory): what June knows about your company: rules you write, and facts June saves.
 - [Runbooks](/agents/runbooks): end-to-end workflows June runs on its own, on demand, on a schedule, or when a request or ticket arrives.
 - [Reachouts and forms](/agents/reachouts): June messages employees by Slack or email and collects their answers.
@@ -22,22 +22,22 @@ The Agent is June's assistant. You ask in plain language, in the web app or in S
 3. Write your [context](/agents/context-and-memory).
 4. Turn on Slack for your team and your employees (see [Employees in Slack and Jira](#employees-in-slack-and-jira)).
 5. Add [access policies](/agents/access-policies) for the apps employees ask for.
-6. Build [runbooks](/agents/runbooks) for work you repeat.
+6. Ask June to draft a [runbook](/agents/runbooks) for work you repeat. If a step needs an action June doesn't have, build an [API tool](/agents/api-tools) or [browser tool](/agents/browser-tools).
 
 ## When June acts without asking
 
 | Where | What happens |
 |---|---|
 | Looking things up | Read tools never need approval. June answers, builds reports, and waits for employee replies on its own. |
-| Chats | Actions in your connected systems always need approval. June shows each one on a card and runs it only after an approver chooses **Approve**. A runbook you start from a chat follows the Runbooks row. When you ask in a Personal chat, June publishes or deactivates a custom tool without a card. |
-| Runbooks | Runbooks are end-to-end workflows that run on their own. Each action you add runs without approval unless you require it, apart from the cases below. |
+| Chats | Actions in your connected systems always need approval. June shows each one on a card and runs it only after an approver chooses **Approve**. A runbook you start from a chat follows the Runbooks row. You can also ask June to draft a tool in chat and open its editor to review and publish it. |
+| Runbooks | Publishing approves the configured actions. **Autonomous** runs the action using its allowed inputs. **June users** and **Approver(s)** pause for approval. See [Runbook tools and approvals](/agents/runbooks#tools-agents-and-approvals). |
 | Employee Request runbooks | Approval for an action is an approval chain, such as the requester's manager. It is off until you add one. |
 | Access policies | A policy with no approval step approves on its own; one with approvers waits for them. June then grants and later removes access itself through an Okta or Google group or a custom tool, or asks IT to do it with a **Manual task** (the default). See [Access requests](/help-desk/access-requests). |
 | AI limit policies | A tier with no approval step raises the limit on its own; one with approvers waits for them. June then changes the limit in Claude or ChatGPT itself. See [AI limit requests](/help-desk/ai-limit-requests). |
 | Notes and notifications | June writes to Jira and Slack on its own, for example: the [ticket context comment](/agents/ticket-context), a Jira tracking ticket (kept in sync with the request) and a Slack notifications thread when it hands a request to IT, access notices to requesters and IT, and runbook failure alerts. |
 | Memory | June saves durable, organization-wide facts without asking. It never saves private or person-specific details. |
 
-Runbook actions still ask for approval when:
+Runbooks in the older editor can also ask for approval in these cases.
 
 - June would use a value other than one the author fixed.
 - June would run a write action that isn't placed.

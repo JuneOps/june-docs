@@ -1,0 +1,107 @@
+---
+title: 'API tools'
+description: 'Connect an API, describe its action, test the generated tool and publish it for June to use.'
+---
+
+Build an API tool when a service exposes an HTTP endpoint for the action you need. For example, you can give June a tool that looks up a Slack member by email and returns their user ID. You need the endpoint details and a connection that can perform the action.
+
+## Connect to the API
+
+If June already has an integration for the service, you can choose it under **Connection** in the tool. To supply your own credential, open **Settings** > **Agent** > **Credentials** and choose **Add credential**.
+
+| Authentication | What to enter |
+|---|---|
+| Bearer token | The token the API accepts. |
+| API key | The key, its name and whether to send it in a header or query parameter. |
+| Basic auth | The username and password for the service account. |
+| OAuth 2.0 client credentials | The token endpoint, client ID and client secret. |
+| None (public API) | The allowed hosts for a public endpoint. |
+
+List the hosts the tool may call. June sends requests over HTTPS to those hosts. Keep tokens and passwords in the credential form. When you edit a credential, leave its secret blank to keep the current value.
+
+## Build and publish a tool
+
+<Steps>
+  <Step title="Describe the action">
+    Go to **Intelligence** > **Tools** > **New tool** > **API tool**. Give it a name and select its **Connection**. In **Instructions**, describe when to use it, the HTTP method and endpoint, the values it takes and what it should return. Include pagination or error handling when it matters.
+
+    For the Slack lookup, ask June to take an email address, return the member's Slack ID when found, and return `found: false` when there is no match.
+  </Step>
+  <Step title="Generate the tool and its tests">
+    Choose **Generate**. June writes the code and tests, runs the tests and reviews the result. Open **Code** to inspect the TypeScript in `tool.ts` and the tests in `tool.test.ts`. Under **Overview** > **How June uses it**, check that the inputs and outputs match what you asked for.
+  </Step>
+  <Step title="Try the draft">
+    Open **Playground**, enter an example input and choose **Reads only** for a lookup. Review the returned values and the requests June made. For a tool that changes data, choose **Allow writes** only when you want the API to make those changes.
+  </Step>
+  <Step title="Publish">
+    Review the tool's availability and role permissions in **Overview**, then choose **Publish**. If a check fails, choose **Review issues**, correct the instructions or code and run the checks again. The published version is available to the Agent and to runbooks that use it.
+  </Step>
+</Steps>
+
+## Look up a Slack member by email
+
+Use a Slack connection with permission to look up members by email (`users:read.email`) and access to `slack.com`. In **Overview** > **How June uses it**, check for one required text input, `email`, a required yes-or-no output, `found`, and an optional text output, `user_id`. A later runbook step can use the ID to address a message. [Slack's endpoint reference](https://docs.slack.dev/reference/methods/users.lookupByEmail/).
+
+Open **Code** > `tool.ts`. In the **Diagram**, select a step to find the corresponding line. In this example, `credential.token` refers to the selected connection. June supplies the secret when it sends the request.
+
+```typescript
+import { credential } from "june";
+
+export default async function run(input: { email: string }) {
+  const url = new URL("https://slack.com/api/users.lookupByEmail");
+  url.searchParams.set("email", input.email);
+  const response = await fetch(url, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${credential.token}` }
+  });
+  if (!response.ok) throw new Error(`Slack returned HTTP ${response.status}`);
+
+  const result = await response.json();
+  if (result.ok === false && result.error === "users_not_found") return { found: false };
+  if (!result.ok) throw new Error(result.error || "Slack lookup failed");
+  return { found: true, user_id: result.user.id };
+}
+```
+
+For a matching email, a later step receives a result like `{ "found": true, "user_id": "U012ABC" }`. To check the other path, open **Code** > `tool.test.ts` and choose **Run tests**. This test supplies Slack's response locally. It checks that a missing member returns `found: false`. A missing permission or a service error should still fail the lookup.
+
+```typescript
+import { expect, respond, run, test } from "june/test";
+
+test("Returns no match when Slack cannot find the email", async () => {
+  respond("GET slack.com/api/users.lookupByEmail", {
+    ok: false,
+    error: "users_not_found"
+  });
+  expect(await run({ email: "alex@example.com" })).toEqual({ found: false });
+});
+```
+
+## Test a change
+
+<Frame caption="Choose Reads only to try an input without changing the service.">
+  <img src="/images/agents/api-playground.png" alt="API playground with a sample teammate email. Reads only is selected and Allow writes is available beside it." />
+</Frame>
+
+The generated tests use example responses. The **Playground** uses your connection. **Reads only** sends live reads and skips requests that change data. **Allow writes** also sends real changes to the service, even while the tool is a draft.
+
+Use a known input to inspect the response, then try a value that returns nothing. When **Save as test** is available, use it to turn the result into a repeatable test. Edit **Instructions** and choose **Update code** when you want June to change what the tool does. If you edited the code directly, choose **Update Instructions** to bring the description up to date. Review and publish the new version when you're ready.
+
+## If something looks wrong
+
+<AccordionGroup>
+  <Accordion title="How do I edit a classic API tool?">
+    Open the tool and choose **Convert to code**. June converts its existing requests into a code draft. Review the result, try it in **Playground** and publish when ready.
+  </Accordion>
+  <Accordion title="The API refused the request">
+    Open the request in **Playground** and check its host and response. Verify that the host is allowed by the selected connection and that the account can perform this action in the service.
+  </Accordion>
+  <Accordion title="The test passed, but the live lookup returned something different">
+    Compare the live response with the example the test uses. Update the instructions to cover the response you received, then generate and test the change. Use **Save as test** if you want to keep this case.
+  </Accordion>
+</AccordionGroup>
+
+## Related
+
+- [Tools and role permissions](/agents/tools) and [Browser tools](/agents/browser-tools)
+- [Agent](/agents/agent) and [Runbooks](/agents/runbooks)

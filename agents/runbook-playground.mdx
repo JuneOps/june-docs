@@ -1,0 +1,69 @@
+---
+title: 'Runbook playground'
+description: 'Try different inputs, simulate tool actions and replay a run to see how a runbook responds.'
+---
+
+The playground runs the runbook's generated code and lets you choose what a step returns. That lets you try a branch that is hard to reproduce in a connected app. For example, you can make an invitation fail and check that the runbook skips the completion email.
+
+## Test a draft
+
+<Steps>
+  <Step title="Start a playground">
+    Open the [runbook](/agents/runbooks) and choose **Playground**. If the draft has no code, choose **Generate** first. Choose **Start** (or **New playground** if you already have a session) and supply the input for the trigger. For example, enter the email address the Manual trigger asks for.
+  </Step>
+  <Step title="Choose what each step returns">
+    June pauses at each step that needs a result. For a lookup, choose **Live data** to use the connected system or **Sample data** for an example. For an invitation, choose **Simulate success** to follow the success path without sending it. You can also choose **Error** to see what happens when the invitation fails.
+  </Step>
+  <Step title="Check the outcome">
+    Open the result and follow the steps that ran. In the example, the completion email should follow a successful invitation, and the failure path should explain why the invite failed. Use **Simulate success** on the email step to preview that path. Open **Playground** again to revisit or rename a saved session.
+  </Step>
+</Steps>
+
+## Choose a result
+
+The choices depend on what the step does.
+
+| Step | What you can try |
+|---|---|
+| Read or search | **Live data**, **Sample data**, **No results**, **Error** or a **Custom value** you supply. |
+| Write | **Simulate success** skips the external action. **Run for real**, when offered, requests approval and then performs the action in the connected system. The playground records real writes. |
+| Agent | Choose **Run the agent** to run it with its configured tools. Its tool calls pause for your choices. You can also supply sample or custom output. |
+| Employee reply or reachout | Try an answer, no response or a failed delivery where offered. See which follow-up steps the runbook takes. |
+
+<Frame caption="Simulate the invitation to see what happens next, or choose Error to test the failure path.">
+  <img src="/images/agents/runbook-playground.png" alt="A playground run paused at Invite a teammate after a lookup. The write step offers Simulate success, Error and Run for real." />
+</Frame>
+
+## Trace a result to the code
+
+Select a step in the diagram. **Input** shows what the step received, **Output** shows the value or error it returned, and **Code** shows the lines that produced the step when source is available. Choose **Open in code** to jump to that line in the workflow.
+
+For the invitation example, simulate success and inspect the email step's **Input** to check the recipient. Simulate the email to finish the run. Then use **Play from here** on the invitation step and choose **Error**. Check the new path in the diagram. If the email step still runs, open its code, update the draft's instructions to specify when to send the email and choose **Update code**. Start a new playground to test the edit.
+
+## Replay a run
+
+Open a run in **Runs** and choose **Open in Playground**. The session starts with the original trigger input. Steps reached in that run offer **As it ran** to reuse their recorded result or error without calling the tool again. Change a value to explore another outcome. For example, replay a successful lookup with **No results** to see whether the runbook would still send its email.
+
+Use **What if** where offered to change an input or result and see the simulated outcome. In an interactive playground, **Play from here** returns to a previous choice and replaces later playground steps. The original live run keeps its own history. Any external action you previously chose to run for real has already taken effect.
+
+## Keep a scenario as a test
+
+On a finished playground run or **What if** scenario, choose **Keep as a story**. June uses the recorded step responses and the final result or error to write a test. It adds the test to the draft's `main.test.ts` if it passes against the current code.
+
+Open **Code** > `main.test.ts` and choose **Run tests** after your next edit. The story reuses those responses, so you can check that the failure path still works without sending an invitation or an email.
+
+## If something looks wrong
+
+<AccordionGroup>
+  <Accordion title="I expected to get an email from my test">
+    Check the email step. **Simulate success** lets the workflow continue without sending the message. To send it, use **Run for real** when offered and complete the approval.
+  </Accordion>
+  <Accordion title="My test is missing from the runbook's Runs tab">
+    Open **Playground** for saved test sessions. The published runbook's **Runs** tab lists its live runs.
+  </Accordion>
+</AccordionGroup>
+
+## Related
+
+- [Runbooks](/agents/runbooks) and [Tools](/agents/tools)
+- [API tools](/agents/api-tools) and [Browser tools](/agents/browser-tools)
