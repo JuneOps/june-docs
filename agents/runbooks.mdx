@@ -23,7 +23,7 @@ Open **Intelligence** > **Runbooks**. **Runbooks** lists your drafts and publish
     Open a tool under **Tools & agents**. Set any fixed values, such as the recipient of the completion email. Leave the invitee's address for the runbook to fill from its trigger input. Choose the approval mode for each write. You can also add an agent for a step that requires judgment. See [Tools, agents and approvals](#tools-agents-and-approvals).
   </Step>
   <Step title="Generate and test">
-    Choose **Generate**. June writes the workflow and its tests, checks the paths through it and reports which outcomes it tried. Choose **Follow June** to watch or open **Code** to inspect the steps and diagram. Answer any question June raises. Use **Playground** to try a success case and a failure before publishing.
+    Choose **Generate**. June turns your instructions into TypeScript, writes tests and checks which paths they cover. Choose **Follow June** to watch. If June asks how to handle a case, answer in the editor. You can [inspect the generated code](#read-and-change-the-generated-code) or try the workflow in **Playground** before publishing.
   </Step>
   <Step title="Publish and run">
     Choose **Publish** and review **What it may do**, including the tools and approvals for each agent. Publishing activates the triggers. For a Manual trigger, choose **Run now**, enter the requested values and open the run to see the result.
@@ -73,9 +73,32 @@ For a workflow tied to one software app, open that app's **Runbooks** tab. Its t
 
 Choose **Devices Missing Check-In** in **Templates**. Review its Manual trigger, weekly schedule and time zone. Generate the draft and open **Playground**. Try a lookup that returns a missing device, then simulate the Slack summary to check what IT would receive. Publish when the result is right.
 
+## Read and change the generated code
+
+Open **Code** > `main.ts` to see what the runbook executes. The **Diagram** follows the same code. Select a branch or tool call in the diagram to jump to its line. For example, this runbook looks up devices that missed a check-in and returns a summary for IT.
+
+```typescript
+import { search } from "june";
+
+export default async function main() {
+  const devices = await search<{ name: string }>(
+    "Find devices that haven't checked in for 30 days",
+    {},
+    { fields: { name: "string" } }
+  );
+
+  if (devices.length === 0) return { summary: "No devices matched." };
+  return { summary: devices.map(device => device.name).join(", ") };
+}
+```
+
+To change the cutoff to 14 days, edit **Instructions** and choose **Update code**. You can also edit `main.ts` directly in a draft, then choose **Update Instructions** to bring the description up to date. Publish the draft when you want future runs to use the change.
+
 ## Test before you publish
 
-June's automatic checks can use live reads and simulate writes. In **Playground**, you choose what each step returns. Try an empty lookup, a refused action or a missed reply to see which step runs next. A write runs against a connected system only if you choose **Run for real** and it receives approval. See [Runbook playground](/agents/runbook-playground).
+Open **Code** > `main.test.ts` and choose **Run tests**. For the device example, check both an empty search and one that returns devices. The tests supply the responses. June can also try the generated workflow with live reads and simulated writes. When the editor offers **See the run**, open it to inspect the data June found and the actions it would have taken.
+
+Use **Playground** when you want to choose what a step returns. In the invitation example, try a successful invite and a refused invite. Check that only the successful path reaches the completion email. You can [keep either outcome as a repeatable test](/agents/runbook-playground#keep-a-scenario-as-a-test).
 
 ## Run history
 

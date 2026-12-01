@@ -3,13 +3,13 @@ title: 'Runbook playground'
 description: 'Try different inputs, simulate tool actions and replay a run to see how a runbook responds.'
 ---
 
-Use the playground to answer “What would this runbook do if this step returned something different?” You can try a draft before publishing or start from a real run and change one result. For the first test of an invitation workflow, simulate both the invitation and its completion email.
+The playground runs the runbook's generated code and lets you choose what a step returns. That lets you try a branch that is hard to reproduce in a connected app. For example, you can make an invitation fail and check that the runbook skips the completion email.
 
 ## Test a draft
 
 <Steps>
   <Step title="Start a playground">
-    Open the [runbook](/agents/runbooks), generate its code if needed and open **Playground**. Choose **Start** (or **New playground** if you already have a session) and supply the input for the trigger. For example, enter the email address the Manual trigger asks for.
+    Open the [runbook](/agents/runbooks) and choose **Playground**. If the draft has no code, choose **Generate** first. Choose **Start** (or **New playground** if you already have a session) and supply the input for the trigger. For example, enter the email address the Manual trigger asks for.
   </Step>
   <Step title="Choose what each step returns">
     June pauses at each step that needs a result. For a lookup, choose **Live data** to use the connected system or **Sample data** for an example. For an invitation, choose **Simulate success** to follow the success path without sending it. You can also choose **Error** to see what happens when the invitation fails.
@@ -34,13 +34,23 @@ The choices depend on what the step does.
   <img src="/images/agents/runbook-playground.png" alt="A playground run paused at Invite a teammate after a lookup. The write step offers Simulate success, Error and Run for real." />
 </Frame>
 
+## Trace a result to the code
+
+Select a step in the diagram. **Input** shows what the step received, **Output** shows the value or error it returned, and **Code** shows the lines that produced the step when source is available. Choose **Open in code** to jump to that line in the workflow.
+
+For the invitation example, simulate success and inspect the email step's **Input** to check the recipient. Simulate the email to finish the run. Then use **Play from here** on the invitation step and choose **Error**. Check the new path in the diagram. If the email step still runs, open its code, update the draft's instructions to specify when to send the email and choose **Update code**. Start a new playground to test the edit.
+
 ## Replay a run
 
-Open a run in **Runs** and choose **Open in Playground**. Choose **As it ran** to reuse the result recorded for that step. Change a value to explore another outcome. For example, replay a successful lookup with **No results** to see whether the runbook would still send its email.
+Open a run in **Runs** and choose **Open in Playground**. The session starts with the original trigger input. Steps reached in that run offer **As it ran** to reuse their recorded result or error without calling the tool again. Change a value to explore another outcome. For example, replay a successful lookup with **No results** to see whether the runbook would still send its email.
 
 Use **What if** where offered to change an input or result and see the simulated outcome. In an interactive playground, **Play from here** returns to a previous choice and replaces later playground steps. The original live run keeps its own history. Any external action you previously chose to run for real has already taken effect.
 
-When a scenario checks a case you want to keep, choose **Keep as a story**. June adds it to the draft as a test case. The runbook's **Code** view shows which paths its stories cover.
+## Keep a scenario as a test
+
+On a finished playground run or **What if** scenario, choose **Keep as a story**. June uses the recorded step responses and the final result or error to write a test. It adds the test to the draft's `main.test.ts` if it passes against the current code.
+
+Open **Code** > `main.test.ts` and choose **Run tests** after your next edit. The story reuses those responses, so you can check that the failure path still works without sending an invitation or an email.
 
 ## If something looks wrong
 

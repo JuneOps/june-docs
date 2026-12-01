@@ -3,7 +3,7 @@ title: 'API tools'
 description: 'Connect an API, describe its action, test the generated tool and publish it for June to use.'
 ---
 
-Build an API tool when a service exposes an HTTP endpoint for the action you need. For example, you can give June a tool that looks up a user by email and returns their team and role. You need the endpoint details and a connection that can perform the action.
+Build an API tool when a service exposes an HTTP endpoint for the action you need. For example, you can give June a tool that looks up a Slack member by email and returns their user ID. You need the endpoint details and a connection that can perform the action.
 
 ## Connect to the API
 
@@ -25,7 +25,7 @@ List the hosts the tool may call. June sends requests over HTTPS to those hosts.
   <Step title="Describe the action">
     Go to **Intelligence** > **Tools** > **New tool** > **API tool**. Give it a name and select its **Connection**. In **Instructions**, describe when to use it, the HTTP method and endpoint, the values it takes and what it should return. Include pagination or error handling when it matters.
 
-    For example, for a directory with a user search endpoint, tell June to look up the supplied email, return the matching user's team and role, and return an empty result if nobody matches.
+    For the Slack lookup, ask June to take an email address, return the member's Slack ID when found, and return `found: false` when there is no match.
   </Step>
   <Step title="Generate the tool and its tests">
     Choose **Generate**. June writes the code and tests, runs the tests and reviews the result. Open **Code** to inspect the TypeScript in `tool.ts` and the tests in `tool.test.ts`. Under **Overview** > **How June uses it**, check that the inputs and outputs match what you asked for.
@@ -37,6 +37,45 @@ List the hosts the tool may call. June sends requests over HTTPS to those hosts.
     Review the tool's availability and role permissions in **Overview**, then choose **Publish**. If a check fails, choose **Review issues**, correct the instructions or code and run the checks again. The published version is available to the Agent and to runbooks that use it.
   </Step>
 </Steps>
+
+## Look up a Slack member by email
+
+Use a Slack connection with permission to look up members by email (`users:read.email`) and access to `slack.com`. In **Overview** > **How June uses it**, check for one required text input, `email`, a required yes-or-no output, `found`, and an optional text output, `user_id`. A later runbook step can use the ID to address a message. [Slack's endpoint reference](https://docs.slack.dev/reference/methods/users.lookupByEmail/).
+
+Open **Code** > `tool.ts`. In the **Diagram**, select a step to find the corresponding line. In this example, `credential.token` refers to the selected connection. June supplies the secret when it sends the request.
+
+```typescript
+import { credential } from "june";
+
+export default async function run(input: { email: string }) {
+  const url = new URL("https://slack.com/api/users.lookupByEmail");
+  url.searchParams.set("email", input.email);
+  const response = await fetch(url, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${credential.token}` }
+  });
+  if (!response.ok) throw new Error(`Slack returned HTTP ${response.status}`);
+
+  const result = await response.json();
+  if (result.ok === false && result.error === "users_not_found") return { found: false };
+  if (!result.ok) throw new Error(result.error || "Slack lookup failed");
+  return { found: true, user_id: result.user.id };
+}
+```
+
+For a matching email, a later step receives a result like `{ "found": true, "user_id": "U012ABC" }`. To check the other path, open **Code** > `tool.test.ts` and choose **Run tests**. This test supplies Slack's response locally. It checks that a missing member returns `found: false`. A missing permission or a service error should still fail the lookup.
+
+```typescript
+import { expect, respond, run, test } from "june/test";
+
+test("Returns no match when Slack cannot find the email", async () => {
+  respond("GET slack.com/api/users.lookupByEmail", {
+    ok: false,
+    error: "users_not_found"
+  });
+  expect(await run({ email: "alex@example.com" })).toEqual({ found: false });
+});
+```
 
 ## Test a change
 
