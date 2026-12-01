@@ -1,0 +1,96 @@
+---
+title: 'Browser tools'
+description: 'Connect a website account, show June a task in the browser and reuse it in chats and runbooks.'
+---
+
+A browser tool lets June use a website the way you do. Use one when the website has the action you need and its API doesn't expose it. For example, you can build a tool that takes an email address, opens a team's settings and sends an invitation.
+
+<Frame caption="Watch June build a browser tool that invites a teammate to Resend.">
+  <iframe
+    className="w-full aspect-video rounded-xl"
+    src="https://www.youtube.com/embed/_hMtlIxtha0"
+    title="Browser Tools: Automate Apps That Don't Have an API | JuneOps"
+    allow="encrypted-media; picture-in-picture; web-share"
+    referrerPolicy="strict-origin-when-cross-origin"
+    allowFullScreen
+  />
+</Frame>
+
+## Connect a browser account
+
+Go to **Settings** > **Agent** > **Credentials** > **Add credential** and select **Browser account**. You can also add the account from the tool's **Overview**. Enter the website and choose who manages the sign-in.
+
+| Account option | How to connect it |
+|---|---|
+| **June creates a dedicated account** | Save the account and copy its unique email address. In the website's team settings, invite that address with the role the tool needs. June can open the invitation, complete sign-up and sign in. |
+| **Use an existing account** | Enter an existing service account's sign-in details. For single sign-on, select the provider that holds the password, such as Google. |
+
+<Frame caption="Choose who manages the account June uses to sign in.">
+  <img src="/images/agents/browser-account-options.png" alt="Browser account setup for Resend with June creates a dedicated account selected and Use an existing account below it." />
+</Frame>
+
+If an account is already connected for this website, choose **Use account** to reuse it. Add any additional sign-in websites the account needs before choosing **Save account**. Open the account to follow sign-in. A June-managed inbox can receive emailed one-time passcodes (OTPs) and magic links. If the website uses an authenticator app, June can generate time-based one-time passcodes (TOTPs) when it has the account's authenticator setup key. You can add the key in the account settings.
+
+Wait for **Ready** before building. If the website needs a person to complete verification, open the account, finish the step in the browser and continue.
+
+## Build a browser tool
+
+<Steps>
+  <Step title="Give June the task">
+    Go to **Intelligence** > **Tools** > **New tool** > **Browser tool**. Name the tool, select the browser account and write the **Instructions**. Say what changes on each run, which choices stay fixed and how June can tell the task succeeded.
+
+    For a Resend invitation, use the invitee's email as an input, specify the role and ask June to return whether the invitation appears as pending. That gives June a result it can verify before the invitee accepts.
+  </Step>
+  <Step title="Show June where to work">
+    Choose **Build tool**. You can let June drive or choose **Take over** to navigate to the relevant page yourself. Choose **Hand to June** and add any context. **Finish from this page** lets June read a result you've already reached. **Have June drive from here** lets it take over the remaining steps.
+
+    On the Resend team page, hand control to June before you send an invitation. Actions you perform yourself in the website are live.
+  </Step>
+  <Step title="Review and build">
+    For a lookup, check the result June found. For an action that changes the website, check the proposed steps, inputs and expected result. Choose **Request changes** to correct them or **Approve and build** to save the reviewed workflow as a tool. June can check a lookup in a fresh browser. For a write, it leaves the actual change for a real run.
+  </Step>
+  <Step title="Run or publish">
+    Choose **Run tool** if you want to execute the draft now. The connected website receives the real action, even if the tool is unpublished. For an invitation, enter an address you intend to invite. You can also publish the built write tool and let the first authorized use in a chat or runbook perform the action.
+  </Step>
+</Steps>
+
+<Frame caption="Hand the browser to June after you reach the result or when you want it to finish the steps.">
+  <img src="/images/agents/browser-handoff.png" alt="Hand to June menu with sample instructions and two choices, Finish from this page and Have June drive from here." />
+</Frame>
+
+## Inspect a run
+
+Open the tool's **Runs** tab and select an execution to see its inputs, outcome and browser recording when available. A run that downloads a file shows where June saved it, and the tool can return that file for a later step. If a runbook called the tool, open that step in the runbook run to inspect the browser session. To revisit how the tool was built, open **Overview** > **Builds**. Choose **Resume build** to continue an unfinished build when available. If you change the instructions for a built tool, choose **Rebuild tool** to apply them.
+
+## When the website changes
+
+If a published tool encounters a changed page, June can learn a correction during a run. A small change, such as finding the same control in a new location, can become a new version automatically. Look under **Versions** for **Learned from a run**. June preserves unpublished edits.
+
+If a fix introduces a new interaction, such as clicking a different control or uploading a file, June can hold it for review. Open the run, choose **View change**, then **Publish** or **Discard**. The tool owner receives an in-app notice. June can also post to the organization's configured Slack notification channel.
+
+## If something looks wrong
+
+<AccordionGroup>
+  <Accordion title="The browser account is still waiting for an invitation">
+    Open the account and check the sign-in email. Invite that exact address from the website and watch the account activity for receipt and sign-in. If the site asks for a human verification step, complete it in the account browser.
+  </Accordion>
+  <Accordion title="The run says Outcome unconfirmed">
+    Check the website for the intended result before you run the tool again. For an invitation, look for the address in the pending list. Open the run for its last step and use **Fix with June** when offered.
+  </Accordion>
+</AccordionGroup>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What does “the first real run finishes it” mean?">
+    June built the write tool without submitting the change. On the first real run it performs the action with the supplied inputs and can learn the remaining steps from the website's response. Approving the build alone doesn't send an invitation. Choosing **Run tool** on the draft does.
+  </Accordion>
+  <Accordion title="Can I use the same tool outside a runbook?">
+    Yes. Once published, you can ask the Agent to use it. A chat follows the Agent's approval rules, and a runbook follows the approval settings for that action. See [When June acts without asking](/agents/agent#when-june-acts-without-asking).
+  </Accordion>
+</AccordionGroup>
+
+## Related
+
+- [Tools and role permissions](/agents/tools) and [API tools](/agents/api-tools)
+- [Runbooks](/agents/runbooks) and [Runbook playground](/agents/runbook-playground)

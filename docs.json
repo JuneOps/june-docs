@@ -37,9 +37,17 @@
             "group": "Agents and automation",
             "pages": [
               "agents/agent",
-              "agents/tools",
+              {
+                "group": "Tools",
+                "pages": [
+                  "agents/tools",
+                  "agents/api-tools",
+                  "agents/browser-tools"
+                ]
+              },
               "agents/context-and-memory",
               "agents/runbooks",
+              "agents/runbook-playground",
               "agents/reachouts",
               "agents/signals",
               "agents/access-policies"
