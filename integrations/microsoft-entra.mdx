@@ -15,6 +15,7 @@ Connect Microsoft Entra ID with June to sync your employees and directory, and t
 - Connect Microsoft Entra with a single admin-consent sign-in
 - Sync employees, locations, and software applications
 - Manage enrolled devices and run device actions
+- Optionally, bring in only the devices that belong to certain groups
 - Optionally, show your Azure virtual machines and what they cost
 
 ## Capabilities
@@ -27,6 +28,7 @@ Connect Microsoft Entra ID with June to sync your employees and directory, and t
 | **Sync locations** | Your office locations. |
 | **Sync software applications** | Applications managed through Microsoft Entra. |
 | **Sync devices** | Inventory and specifications for devices enrolled through Microsoft. |
+| **Device groups** | Optional. Bring in only the Intune devices that belong to the Microsoft Entra groups you list. Left empty, June brings in all Intune devices. See [Limit devices to groups](#limit-devices-to-groups). |
 | **Include Azure virtual machines** | Optional, off by default. Your Azure virtual machines as devices, with their state, activity, and daily cost. See [Include Azure virtual machines](#include-azure-virtual-machines). |
 
 ### Device actions
@@ -118,6 +120,9 @@ When June adds a capability that needs a new Microsoft permission, June adds it 
     2. Go to **Settings** > **Integrations**.
     3. Select **Microsoft Entra** under **Available Integrations**.
   </Step>
+  <Step title="Choose device groups (optional)">
+    The connect page shows an optional **Device groups** field above the **Connect** button. To bring in only some of your Intune devices, enter the groups here. See [Limit devices to groups](#limit-devices-to-groups). To bring in all Intune devices, leave it empty.
+  </Step>
   <Step title="Authorize with Microsoft">
     1. Click **Connect** to start the sign-in.
     2. Sign in with your Microsoft Entra **Global Administrator** account.
@@ -128,6 +133,55 @@ When June adds a capability that needs a new Microsoft permission, June adds it 
     June syncs your directory and devices, then refreshes daily. To sync sooner, open the **Connected** menu on the integration's page and select **Sync Now**.
   </Step>
 </Steps>
+
+## Limit devices to groups
+
+Bring only some of your Intune devices into June, such as the devices of one team or one region. This is optional. Left empty, June brings in all Intune devices.
+
+### How it works
+
+- In **Device groups**, enter the names of Microsoft Entra groups. Each name becomes a tag when you type a comma or press Enter. You can also paste a comma-separated list. You can enter up to 10 groups.
+- June brings in only the Intune devices that are members of at least one of the groups. Members of nested groups count.
+- Devices outside the groups are not brought into June.
+- Only devices are limited. People, groups, apps, and sign-ins still sync for your whole tenant. Azure virtual machines are not limited by **Device groups**.
+- Changes to group membership in Microsoft Entra are picked up on the next sync.
+
+The limit is applied by June. The permissions listed above are unchanged, no new permission is needed, and existing connections do not need to reconnect.
+
+### Name or group ID
+
+Enter a group by its name, which must match exactly, or by its group ID: the **Object ID** shown on the group in the Microsoft Entra admin center. Use the ID when two groups share a name, or when the group's name contains a comma.
+
+### When June can't use a group
+
+June checks every group when you connect. The connection stops with a message that names the group, and nothing syncs, if:
+
+- a name matches no group
+- more than one group has that name
+- a group has no devices in it
+
+Correct the list on the connection's **Settings** tab and save.
+
+If June can't read one of the groups during a later sync, for example because the group was deleted in Microsoft Entra, that sync brings in no device changes and removes nothing. The connection shows a message, and people still sync.
+
+### Change the groups later
+
+On the connection's **Settings** tab you can:
+
+- Add a group.
+- Clear the whole list. All Intune devices come in on the next sync.
+
+To remove one group and keep the others, or to add **Device groups** to a connection that already brings in all devices, disconnect Microsoft Entra and connect it again.
+
+### When a device leaves the groups
+
+A device that is taken out of the groups stays in June, but June no longer treats it as managed:
+
+- After the next sync, its status changes to **Awaiting enrollment**, unless another connection, such as a different device management tool, still reports it.
+- Its history is kept.
+- June refuses **Restart device**, **Shut down device**, **Check in device**, and **Delete device** for it, and no longer reads its recovery key. You can still change who it is assigned to in June.
+
+If the device is added back to a group, the next sync restores it.
 
 ## Include Azure virtual machines
 
