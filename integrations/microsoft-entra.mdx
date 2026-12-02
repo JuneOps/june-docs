@@ -162,16 +162,17 @@ June checks every group when you connect. The connection stops with a message th
 
 Correct the list on the connection's **Settings** tab and save.
 
-If June can't read one of the groups during a later sync, for example because the group was deleted in Microsoft Entra, that sync brings in no device changes and removes nothing. The connection shows a message, and people still sync.
+If June can't read one of the groups during a later sync, for example because the group was deleted in Microsoft Entra, that sync brings in no device changes and removes nothing. The connection shows a message, and people still sync. To carry on without that group, remove it from the list on the **Settings** tab.
 
 ### Change the groups later
 
-On the connection's **Settings** tab you can:
+On the connection's **Settings** tab you can add, remove, or replace groups, or clear the whole list. June checks any group you add before saving, and a group that can't be used is not saved.
 
-- Add a group.
-- Clear the whole list. All Intune devices come in on the next sync.
+Changes take effect on the next sync:
 
-To remove one group and keep the others, or to add **Device groups** to a connection that already brings in all devices, disconnect Microsoft Entra and connect it again.
+- Devices in a group you added come in.
+- Devices that are no longer in any listed group are treated as described in [When a device leaves the groups](#when-a-device-leaves-the-groups), however many there are.
+- With the list cleared, all Intune devices come in.
 
 ### When a device leaves the groups
 
