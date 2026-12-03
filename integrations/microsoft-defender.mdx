@@ -1,0 +1,257 @@
+---
+sidebarTitle: 'Microsoft Defender'
+title: 'Microsoft Defender Integration'
+description: 'Complete integration guide for connecting Microsoft Defender for Endpoint with June'
+icon: '/images/ms-defender.svg'
+---
+
+Connect Microsoft Defender for Endpoint with June to see the open vulnerabilities on each device Defender is installed on.
+
+## What you'll accomplish
+- Create an app registration for June in Microsoft Entra
+- Connect Defender to June
+- See open vulnerabilities across your organization and on each device
+
+## Prerequisites
+
+Before starting the integration, ensure you have:
+- Microsoft Defender for Endpoint Plan 2, or Microsoft Defender Vulnerability Management. Vulnerability data needs one of these.
+- Permission to create an app registration in Microsoft Entra and to grant admin consent
+- The Admin or Owner role in June
+
+## Permissions
+
+June needs two permissions under **WindowsDefenderATP**, and recommends a third under **Microsoft Graph**. All three are **Application permissions**. If a required one is missing, June names it when you connect.
+
+| Permission | Required | What June does with it |
+|------------|----------|------------------------|
+| **Machine.Read.All** | Yes | Reads the list of devices Defender is installed on. |
+| **Vulnerability.Read.All** | Yes | Reads each device's open vulnerabilities. |
+| **ThreatHunting.Read.All** | Optional, recommended | Reads each device's hardware ID, which June uses to match Macs. June runs one query with it, which returns each device's Defender device ID and hardware ID and nothing else. |
+
+<Note>
+June reads from Microsoft only. It changes nothing in Defender or Entra.
+</Note>
+
+## Setup Process
+
+### Step 1: Create an app registration in Microsoft Entra
+
+<Steps>
+  <Step title="Register the app">
+    1. Sign in to the Microsoft Entra admin center at https://entra.microsoft.com
+    2. Browse to **Entra ID** > **App registrations** and select **New registration**
+    3. Under **Name**, enter a name you will recognise later, such as "June"
+    4. Under **Supported account types**, choose the single tenant option. Microsoft labels it **Single tenant only** followed by your tenant's name.
+    5. Leave **Redirect URI** empty. June does not sign anyone in.
+    6. Select **Register**
+
+    The app's **Overview** page opens.
+  </Step>
+
+  <Step title="Copy the two IDs">
+    1. On the **Overview** page, copy the **Application (client) ID**
+    2. Copy the **Directory (tenant) ID**
+
+    You enter both in June in Step 2.
+  </Step>
+
+  <Step title="Add the permissions">
+    1. In the app's left menu, under **Manage**, select **API permissions**
+    2. Select **Add a permission** and open the **APIs my organization uses** tab
+    3. Search for **WindowsDefenderATP** and select it. It does not appear until you search for it.
+    4. Select **Application permissions**
+    5. Use the search box to find **Machine.Read.All** and tick it. Do the same for **Vulnerability.Read.All**.
+    6. Select **Add permissions**
+    7. Optional: select **Add a permission** again, then **Microsoft Graph** > **Application permissions**. Search for **ThreatHunting.Read.All**, tick it, and select **Add permissions**.
+
+    The permissions are now listed, with a status saying they are not yet granted.
+
+    **ThreatHunting.Read.All** is optional. Without it, June cannot match Macs that Microsoft Intune does not manage, such as Macs in Jamf or Kandji. Those Macs are listed as unmatched, and their vulnerabilities are not shown. For Macs in Jamf, you can set up the [Defender device ID mapping](#defender-device-id-mapping-jamf) instead. [Permissions](#permissions) says what each permission is for.
+  </Step>
+
+  <Step title="Grant admin consent">
+    1. Select **Grant admin consent for** your organization's name, then **Yes**. This needs an account that is allowed to grant admin consent.
+
+    The **Status** column now shows **Granted for** your organization's name beside each permission. If it does not change, select **Refresh**.
+
+    A permission that is added but not consented does not take effect. A permission that is removed from the list stays in effect until its consent is revoked. To revoke it, open the three-dot menu on that permission's row and select **Revoke admin consent**.
+
+    A new app registration also lists **User.Read** as a **Delegated** permission. June does not use it.
+  </Step>
+
+  <Step title="Create a client secret">
+    1. In the left menu, select **Certificates & secrets**
+    2. Under **Client secrets**, select **New client secret**
+    3. Add a description, such as "June", and choose when it expires
+    4. Select **Add**
+    5. Copy the **Value** straight away. It is not the **Secret ID**, and Microsoft does not show the **Value** again after you leave the page.
+
+    When the secret expires, June can no longer sync. Create a new secret and enter it in the integration's **Settings** in June.
+  </Step>
+</Steps>
+
+### Step 2: Connect Defender in June
+
+<Steps>
+  <Step title="Select Microsoft Defender">
+    1. Log into June
+    2. Go to **Settings** > **Integrations**
+    3. Choose **Microsoft Defender** and select **Connect**
+  </Step>
+
+  <Step title="Enter your details">
+    Provide the following:
+    - **Tenant ID**: the Directory (tenant) ID from Step 1
+    - **Client ID**: the Application (client) ID from Step 1
+    - **Client secret**: the secret Value from Step 1
+  </Step>
+
+  <Step title="Test connection">
+    June tests the connection, then starts the first sync on its own. If something is wrong, it tells you plainly. [Troubleshooting](#troubleshooting) lists the messages.
+  </Step>
+</Steps>
+
+### Step 3: Your first sync
+
+The first sync starts when the connection test passes. After that, June syncs once a day. To sync at any time, open the **Connected** menu on the integration's page and select **Sync Now**.
+
+## What June reads from Defender
+
+June reads the devices Defender for Endpoint is installed on and each device's open vulnerabilities. It reads devices that are onboarded to Defender, not devices Defender has only discovered on the network. Defender device groups and tags come into June as device groups.
+
+## How devices are matched
+
+Defender never adds a device to June. Each Defender device is linked to a device June already knows from your device management tool.
+
+- June matches by exact IDs only. It never matches by device name.
+- Windows devices and Macs that Microsoft Intune manages match automatically.
+- Macs managed by another tool, such as Jamf or Kandji, match by hardware ID. This needs the **ThreatHunting.Read.All** permission.
+- If you would rather not grant that permission, Macs in Jamf have a second way: have Jamf report each Mac's Defender device ID, then tell June which field holds it. See [Defender device ID mapping](#defender-device-id-mapping-jamf).
+
+After you change a permission or the mapping, open the **Connected** menu and select **Test Connection**, then **Sync Now**. Matching happens during a sync.
+
+### Defender device ID mapping (Jamf)
+
+<Steps>
+  <Step title="Create the extension attribute in Jamf Pro">
+    Create a computer extension attribute with data type **String** and input type **Script**, using this script:
+
+    ```sh
+    #!/bin/sh
+    echo "<result>$(/usr/local/bin/mdatp health --field edr_machine_id | tr -d '"')</result>"
+    ```
+  </Step>
+
+  <Step title="Wait for inventory">
+    Wait for your Macs to submit inventory, and for June's next Jamf sync.
+  </Step>
+
+  <Step title="Pick the field in June">
+    In June, open the Microsoft Defender integration's **Settings**, select **Edit**, and pick that field under **Defender device ID mapping**. Save.
+  </Step>
+
+  <Step title="Sync">
+    Open the **Connected** menu and select **Sync Now**.
+  </Step>
+</Steps>
+
+## Vulnerabilities in June
+
+**Assets** > **Vulnerabilities** lists your open vulnerabilities, and each device has a **Vulnerabilities** tab. Each one shows its severity, the software affected, and the recommended update when Microsoft names one. [Vulnerabilities](/assets/vulnerabilities) explains how to use them.
+
+**Known exploit** is **Yes** when Microsoft reports the vulnerability is used in an exploit kit, or when it is on CISA's Known Exploited Vulnerabilities list.
+
+A vulnerability leaves the open list once Defender has stopped reporting it in two syncs in a row.
+
+## Devices June could not match
+
+The integration's page lists them under **Devices June could not match**, each with a reason. Their vulnerabilities are not shown until they are matched.
+
+<AccordionGroup>
+  <Accordion title="Mac matching not set up">
+    **Solutions**:
+    - Add the **ThreatHunting.Read.All** permission and grant admin consent
+    - Or set up the [Defender device ID mapping](#defender-device-id-mapping-jamf)
+  </Accordion>
+
+  <Accordion title="Not found in June">
+    **Possible causes**: No device in June has the ID Defender reports. The device may not be enrolled in your device management tool, or June has not synced it yet.
+  </Accordion>
+
+  <Accordion title="No ID to match on">
+    **Possible causes**: Defender reports no ID June can match on. This happens for a device that is not in Microsoft Entra, or one Defender has not heard from in 30 days.
+  </Accordion>
+
+  <Accordion title="Matches more than one device">
+    **Possible cause**: More than one device in June has the same ID, so June links none of them.
+
+    **Solutions**:
+    - Remove the duplicate in June or in your device management tool
+  </Accordion>
+</AccordionGroup>
+
+## Disconnecting
+
+When you disconnect, June stops syncing, closes the open vulnerabilities that came from Defender, and clears the list of unmatched devices. Your devices stay in June. Disconnect is unavailable while a sync is running.
+
+## Troubleshooting
+
+When the connection test succeeds, it also says how Macs that Intune does not manage will be matched: by hardware ID, by the mapping, or not yet.
+
+<AccordionGroup>
+  <Accordion title="A required permission is missing">
+    **Symptoms**: June names the missing permission.
+
+    **Solutions**:
+    - Add it under **WindowsDefenderATP**
+    - Grant admin consent
+    - Test the connection again
+  </Accordion>
+
+  <Accordion title="Defender for Endpoint is not active for this tenant">
+    **Possible cause**: The licence was assigned recently and Microsoft is still setting the tenant up.
+
+    **Solutions**:
+    - Test the connection again later
+  </Accordion>
+
+  <Accordion title="This tenant's Defender licence does not include vulnerability data">
+    **Solutions**:
+    - The tenant needs Defender for Endpoint Plan 2 or Defender Vulnerability Management
+  </Accordion>
+
+  <Accordion title="Microsoft did not accept the client ID and secret">
+    **Solutions**:
+    - Check both values
+    - Check that the secret has not expired
+  </Accordion>
+
+  <Accordion title="This is not a tenant ID">
+    **Solutions**:
+    - Paste the **Directory (tenant) ID** from the app registration's **Overview**
+  </Accordion>
+
+  <Accordion title="This connection now points at a different Microsoft tenant than the one first connected">
+    **Solutions**:
+    - Disconnect and connect again to sync the new tenant
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Assets" href="/assets/assets">
+    Find, filter and assign the devices Defender is linked to
+  </Card>
+
+  <Card title="Vulnerabilities" href="/assets/vulnerabilities">
+    See which vulnerabilities are open and which devices they affect
+  </Card>
+</CardGroup>
+
+## Support Resources
+
+Need help with your Microsoft Defender integration?
+
+- **Integration Support**: Contact June support for integration-specific issues
