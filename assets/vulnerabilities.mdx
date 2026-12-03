@@ -3,7 +3,7 @@ title: 'Vulnerabilities'
 description: 'See the open vulnerabilities your security tool reports, which devices they affect, and what to fix first.'
 ---
 
-Vulnerabilities shows what your connected security tool reports: which vulnerabilities are open, and on which devices. Today that is [CrowdStrike Falcon](/integrations/crowdstrike). June shows vulnerabilities and does not change anything in the security tool. Fixing happens on the device or in your patching tool.
+Vulnerabilities shows what your connected security tool reports: which vulnerabilities are open, and on which devices. Today that is [CrowdStrike Falcon](/integrations/crowdstrike) or [Microsoft Defender](/integrations/microsoft-defender). June shows vulnerabilities and does not change anything in the security tool. Fixing happens on the device or in your patching tool.
 
 People whose role includes the **Device Compliance & management details** permission can see it. Admins and Owners have it.
 
@@ -72,11 +72,11 @@ The tab opens on **Open** for every device. The **Status** filter also offers Al
 |---|---|
 | Open, Reopened, Closed, Expired | The security tool's own statuses |
 | Suppressed | Your security team suppressed it in the security tool |
-| Not detected | The tool stopped listing it without marking it closed. This takes two syncs in a row |
+| Not detected | The tool stopped listing it without marking it closed, for two syncs in a row. A vulnerability fixed in Microsoft Defender ends here, since Defender reports no closed status |
 
 ## How fresh it is
 
-Data refreshes once a day, or when you run a sync from the integration's page. A vulnerability the security tool closes shows as Closed after the next sync.
+Data refreshes once a day, or when you run a sync from the integration's page. A vulnerability the security tool closes shows as Closed after the next sync. One that Microsoft Defender stops reporting shows as Not detected after two syncs.
 
 ## Ask June
 
@@ -89,16 +89,17 @@ June's agent can answer questions about this data, such as which devices have a 
 No security tool reports that device. The tab appears once one does.
 </Accordion>
 <Accordion title="Why is the count lower than in my security tool?">
-The list opens on Critical and High, and leaves out suppressed vulnerabilities. Open **Display** and widen Severity to see more.
+The list opens on Critical and High, and leaves out suppressed vulnerabilities. Open **Display** and widen Severity to see more. With Microsoft Defender, vulnerabilities on [devices June could not match](/integrations/microsoft-defender#devices-june-could-not-match) are not shown.
 </Accordion>
 <Accordion title="I fixed a vulnerability and it still shows. Why?">
-It clears after the security tool reports it closed and June syncs. Run a sync from the integration's page to pick it up sooner.
+It clears after the security tool reports it closed and June syncs. With Microsoft Defender, it clears after two syncs in which Defender no longer reports it. Run a sync from the integration's page to pick it up sooner.
 </Accordion>
 </AccordionGroup>
 
 ## Related
 
 - [CrowdStrike Falcon](/integrations/crowdstrike)
+- [Microsoft Defender](/integrations/microsoft-defender)
 - [Assets](/assets/assets)
 - [Asset sources](/assets/asset-sources)
 - [Members and roles](/admin/roles)
