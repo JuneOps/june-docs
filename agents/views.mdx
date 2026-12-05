@@ -1,0 +1,134 @@
+---
+title: 'Views'
+description: 'Turn a runbook''s results into a page your team can open, filter and share, and change it by asking June.'
+---
+
+A view is a page that a runbook publishes from its results. Each run keeps it up to date, so your team opens one page instead of reading through run history. For example, a seat review runbook can ask employees whether they still use their software seats. Its view shows who answered, who hasn't and what the unanswered seats cost.
+
+<Frame caption="A seat review view with headline numbers, filters, a callout and each person's answer.">
+  <img src="/images/agents/views-overview.png" alt="Seat review view with Pending, Answered and Cost at risk totals, App and Status filters, a callout that 2 people never answered, and a card for each person with their app, monthly cost and status." />
+</Frame>
+
+Find views in the sidebar under **Views**. Each card shows the view's title, the runbook that publishes it and when its data last changed. Use the search box to find a view by name.
+
+<Frame caption="Views lists every view you can open.">
+  <img src="/images/agents/views-grid.png" alt="Views page with a search box, a New View button and cards for views such as Seat review, Laptops due for refresh, New hire readiness and Device compliance." />
+</Frame>
+
+## What a view can show
+
+June designs the page from what you describe. A view can include:
+
+- Filters people set, such as pick lists, a date range, a search box and on/off switches.
+- Headline numbers. Selecting one can filter the page.
+- Cards, searchable tables, expandable sections, tabs, and a details dialog that opens when you select a row.
+- Bar, line, area and donut charts.
+- Status badges, and callouts for what needs attention.
+- Links to June pages, such as an employee, a device or a contract.
+- Employee photos and integration logos beside their names.
+- A CSV export of any table. Choose **Export CSV** in the table's header to download the rows it shows with your filters, search and sort.
+
+A view only shows what its runbook publishes. It can't link outside June, run an action or start a runbook. Messages, approvals and changes happen in the runbook's steps, and the view shows how they went.
+
+## Build a view
+
+<Steps>
+  <Step title="Describe the page">
+    Go to **Views** and choose **New View**. Say what the page shows and how it looks, for example “Laptops due for refresh: a count per team, then a table”. If you're not sure what to build, choose **Not sure? Let June suggest some**.
+  </Step>
+  <Step title="Answer June's questions">
+    June opens a chat and drafts the runbook that gathers the data and publishes the page. It asks about anything you left open, such as when the runbook runs and whether the page starts fresh each run or keeps earlier results.
+  </Step>
+  <Step title="Preview the page">
+    Open the draft and choose **Generate**. In **Code**, select the view's file to open its **Preview**. Switch between **Sample data** and **Last test run** to check the page with different data. See [Runbooks](/agents/runbooks#test-before-you-publish).
+  </Step>
+  <Step title="Publish and run">
+    Publish the runbook. The view appears under **Views** and shows **Awaiting first update** until the runbook runs. After that, the page shows the latest data.
+  </Step>
+</Steps>
+
+<Frame caption="Describe the page, and June builds the runbook that keeps it up to date.">
+  <img src="/images/agents/views-new-view.png" alt="New View dialog titled What is this View for, with an example description and a Not sure? Let June suggest some link." />
+</Frame>
+
+To add a view to an existing runbook, open the runbook and ask June for the page you want. A runbook can publish up to 10 views.
+
+### When a view updates
+
+A view updates while its run is still going, not only when the run finishes. For example, a view that tracks a [reachout](/agents/reachouts) changes as each person replies. A view can start fresh with each run, or keep earlier runs' results and add to them, such as every survey answer so far.
+
+Only the runbook that publishes a view can change it. To show the work of several workflows on one page, put that work in one runbook with several triggers.
+
+## Change a view with June
+
+<Steps>
+  <Step title="Ask for the change">
+    Open the view and choose **Edit with June**. Ask June in the panel beside the page, for example “Make this page look clean and modern” or “Add a status filter”. June changes the page in place, and you can watch it redraw. Choose **Stop** to end a change early.
+  </Step>
+  <Step title="Review the draft">
+    The page shows your draft with the published data, and the bar at the bottom shows **Unpublished changes**. Choose **Show published** to compare it with what your team sees. Keep asking June until the page is right.
+  </Step>
+  <Step title="Publish or discard">
+    Choose **Publish View** to show the change to everyone with access. You can choose **Undo** in the confirmation to go back. **Discard** returns the page to how it's published and keeps the runbook's other draft changes.
+  </Step>
+</Steps>
+
+<Frame caption="June restyles the seat review page in place. Publish when it looks right.">
+  <img src="/images/agents/views-edit-with-june.png" alt="Seat review view in draft preview beside a June chat that asked to make the page look clean and modern. The bar at the bottom shows Unpublished changes with Discard and Publish View." />
+</Frame>
+
+June changes how the page looks and what it shows from data the view already has. If your request needs new data, such as a column the runbook doesn't collect, June says what's missing and can update the runbook to collect it. The bar then shows **Unpublished data changes**. Choose **Review Runbook**, publish the runbook and run it to fill in the new data.
+
+## Look back at earlier runs
+
+Select the update time in the view's header, such as **Updated 2h ago**, to open **Run history**. Choose a run to see the page as that run left it, or choose **Open this run** to inspect the run itself. To change the page while you look at an earlier run, choose **Edit latest with June**.
+
+## Share a view
+
+People who can see your runbooks' runs can already open a view. To let others open it, choose **Share** and add roles or June users. The avatars beside **Share** show who the view is shared with. Select them to change access. Views are for June users. Employees who don't use June can't open them.
+
+<Frame caption="Share a view with a role or with specific June users.">
+  <img src="/images/agents/views-share.png" alt="Share Seat review dialog with a search box to add roles or June users. The view is shared with the Admin role and with Maya Patel." />
+</Frame>
+
+## Remove or delete a view
+
+To take a view away, ask June in the runbook editor to remove it, then publish the runbook. The page is hidden for everyone. If you add the view back later, it returns with its data.
+
+When you delete a runbook, its views are hidden with it. In the delete dialog, turn on **Keep visible** for any view you still want people to see. A kept view stays in **Views** but stops updating. To hide a kept view, open it and choose **Delete View**. Restoring the runbook brings back all of its views.
+
+## Who can do what
+
+| Task | Permission shown in Roles | Built-in roles |
+|---|---|---|
+| Open a view | Runbook run history & results, or a share for you or your role | Member, Software Procurement, Admin, Owner |
+| Build a view with **New View** | Create runbooks | Admin, Owner |
+| Change a view with June and publish it | Edit runbooks; Publish & activate runbooks | Admin, Owner |
+| Share a view, delete a kept view | Publish & activate runbooks | Admin, Owner |
+
+**Views** lists only the views you can open. See [Members and roles](/admin/roles).
+
+## If something looks wrong
+
+<AccordionGroup>
+  <Accordion title="The view says Awaiting first update">
+    The runbook is published but hasn't run since it got this view. Choose **Open Runbook** and run it, or wait for its next trigger.
+  </Accordion>
+  <Accordion title="I don't see Edit with June">
+    **Edit with June** appears for people who can edit and publish the runbook. A view whose runbook was deleted no longer changes.
+  </Accordion>
+  <Accordion title="The page says June is working on this Runbook">
+    June is changing the runbook in another chat or in the editor. The view shows the published page until June finishes. Choose **Review Runbook** to see the draft.
+  </Accordion>
+  <Accordion title="The page says This change doesn't draw yet">
+    June's latest change to the page has an error. Choose **Fix with June**, or choose **Discard** to go back to the published page.
+  </Accordion>
+  <Accordion title="A teammate can't find my view">
+    They need access to the runbook's runs, or a share. Choose **Share** and add their role or their name.
+  </Accordion>
+</AccordionGroup>
+
+## Related
+
+- [Runbooks](/agents/runbooks) and [Runbook playground](/agents/runbook-playground)
+- [Reachouts and forms](/agents/reachouts) and [Members and roles](/admin/roles)

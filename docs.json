@@ -48,6 +48,7 @@
               "agents/context-and-memory",
               "agents/runbooks",
               "agents/runbook-playground",
+              "agents/views",
               "agents/reachouts",
               "agents/signals",
               "agents/access-policies"
