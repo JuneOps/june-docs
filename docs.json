@@ -137,6 +137,7 @@
             "group": "Identity providers",
             "pages": [
               "integrations/okta",
+              "integrations/onelogin",
               "integrations/google-workspace",
               "integrations/microsoft-entra"
             ]
