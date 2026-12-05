@@ -1,0 +1,116 @@
+---
+sidebarTitle: 'OneLogin'
+title: 'OneLogin Integration'
+description: 'Complete integration guide for connecting OneLogin with June to sync your users, apps and sign-ins'
+icon: '/images/onelogin-dark-mode.svg'
+---
+
+Connect your OneLogin account with June to bring in your users, the apps they have, and their sign-in activity.
+
+## What you'll accomplish
+- Create a OneLogin API credential with **Manage All** access
+- Provide June with your OneLogin URL, client ID and client secret
+- Map your OneLogin custom fields (optional)
+- Enable automated identity data ingestion
+
+## Capabilities
+
+Once connected, June provides the following capabilities for OneLogin:
+
+### Data Synchronization
+
+| Capability | Description |
+|------------|-------------|
+| **Sync all employees** | Sync every OneLogin user into June with their status, department, title and manager. This is always on, and people deleted in OneLogin are marked departed at the next sync. |
+| **Sync Software Applications** | Sync every app in OneLogin and who has each one, whether they got it through a OneLogin role or were assigned it directly. In June these show with the access "Assigned in OneLogin". |
+| **Sync locations** | Sync your office locations into June from the custom field you map as work location. |
+| **Groups** | OneLogin roles and groups show in June as groups, with their members. |
+| **Sign-in activity** | June shows each person's last OneLogin sign-in. When someone signs in to an app through OneLogin, June records it as their last use of that app. |
+
+## Prerequisites
+
+Before starting the integration, ensure you have:
+- A OneLogin account owner or administrator who can create API credentials
+- An admin account that will stay in your organization. OneLogin stops a credential from working when the admin who created it is deleted. If that happens, June's connection test says so, and you create a new credential and enter it in June.
+
+## Why June needs Manage All
+
+OneLogin offers a few fixed access levels for an API credential, and **Manage All** is the only one that covers everything June does:
+
+| What June does | Access it needs |
+|----------------|-----------------|
+| Read your users, roles, groups and apps, who has each app, and sign-in events | **Read All**. Lower levels can't read who has each app. |
+| Give or remove app access when an access request is approved | **Manage All**. OneLogin gives apps through roles, and only Manage All can add or remove a person's role. |
+| Lock, unlock, reset MFA, suspend and reactivate users | **Manage All**. It is the only level that can lock a user or remove their MFA factors. |
+
+With **Read All**, June still syncs everything on this page, but it can't act on access requests or make changes to users in OneLogin.
+
+## OneLogin API credential setup
+
+### Step 1: Create an API credential in OneLogin
+
+<Steps>
+  <Step title="Open API Credentials">
+    1. Sign in to the OneLogin admin portal
+    2. Go to **Developers** > **API Credentials**
+    3. Click **New Credential**
+  </Step>
+
+  <Step title="Name the credential and choose its access">
+    1. Enter a name, for example "June"
+    2. Choose **Manage All**. See [Why June needs Manage All](#why-june-needs-manage-all) for what each part is used for.
+  </Step>
+
+  <Step title="Copy the credentials">
+    1. Click **Save**
+    2. Copy the **Client ID** and **Client Secret**
+  </Step>
+</Steps>
+
+### Step 2: Set up OneLogin Integration in June
+
+<Steps>
+  <Step title="Complete Integration Setup">
+    1. Log into June
+    2. Go to **Settings** > **Integrations**
+    3. Select **OneLogin** under **Available Integrations** (in the **Identity Providers** group)
+    4. Enter your OneLogin URL in the **Your OneLogin URL** field. This is the address you sign in to OneLogin at, for example `https://your-company.onelogin.com`.
+    5. Paste the **Client ID** and **Client secret** you copied from OneLogin
+    6. Click **Connect**
+    7. If the integration is successful, you see the message "Integration setup completed." The integration shows **Connected**, its status is **ACTIVE**, and the first sync starts.
+  </Step>
+
+  <Step title="Test the Integration">
+    1. Click on the dropdown menu that has the status of the integration
+    2. Click **Test Connection**
+    3. If the test succeeds, you see "Test Successful" and the integration shows **Connected**. The result also tells you whether the credential has Manage All.
+    4. If the test fails, you see "Test Failed" with the reason, and the integration shows **Not Connected**.
+  </Step>
+
+  <Step title="Map OneLogin custom fields (optional)">
+    After you connect, the integration's **Connection Settings** let you choose which OneLogin custom fields June reads. Each setting is a dropdown of your OneLogin custom fields, and the choices appear after a successful connection test. Click **Clear** to stop using a field.
+    - **Hire date source field** and **Leave date source field**: the custom fields that hold start and leave dates. When empty, June doesn't sync these dates.
+    - **Work location source field**: the custom field for work location. When empty, June doesn't sync locations.
+    - **Employee type source field**: the field that holds each person's employee type, such as employee or contractor.
+    - **Secondary email source field**: a second email for each person, such as a personal email.
+    - **Manager email source field**: a field that holds each person's manager's email. When empty, June uses the manager set in OneLogin.
+    - **Additional profile fields to sync**: extra OneLogin custom fields June adds to each employee's details.
+  </Step>
+
+  <Step title="Sync data from OneLogin">
+    1. Click on the dropdown menu that has the status of the integration
+    2. Click **Sync Now**
+    3. You should see the employees from OneLogin in June under **Employees** > **All Employees**. June syncs again once a day.
+  </Step>
+</Steps>
+
+## Support Resources
+
+Need help with your OneLogin integration?
+
+- **OneLogin Documentation**: Read OneLogin's guide to [working with API credentials](https://developers.onelogin.com/api-docs/2/getting-started/working-with-api-credentials).
+- **June Support**: Contact support for integration-specific assistance
+
+<Note>
+How long a sync from OneLogin takes depends on the number of users in your OneLogin account.
+</Note>
