@@ -111,6 +111,7 @@ When it works, **Settings > Authentication > OneLogin** shows a green **Active S
 ## What changes for people
 
 - **Signing in** works from the June sign-in page: enter the work email, click **Continue**, and your identity provider takes them the rest of the way. If someone tries a password or Google instead, June sends them to Okta or OneLogin, or asks them to continue with their work email.
+- **Only your domains** can use SSO. Someone whose email is on a domain your organization hasn't added can't sign in through your identity provider. Add every domain your people sign in with under **Settings > Email Domains**.
 - **New people** get a June account the first time they sign in, with their first name, last name and email from your identity provider. They join as **Member**. Change their role under **Settings > Members**. See [Members and roles](/admin/roles).
 - **Existing accounts** are matched by email, so people keep their history.
 - **With SCIM on**, signing in through Okta no longer adds anyone. Okta assigns people. SCIM works with Okta only.
