@@ -1,9 +1,9 @@
 ---
 title: 'SSO'
-description: 'Have people sign in to June with Okta, and require it for everyone on your email domains. Set it up under Settings > Authentication.'
+description: 'Have people sign in to June with Okta or OneLogin, and require it for everyone on your email domains. Set it up under Settings > Authentication.'
 ---
 
-Single sign-on (SSO) lets people sign in to June through Okta instead of a June password or Google. Once it is on, everyone whose email is on one of your domains must use it.
+Single sign-on (SSO) lets people sign in to June through Okta or OneLogin instead of a June password or Google. Once it is on, everyone whose email is on one of your domains must use it.
 
 SSO is for signing in. To have Okta also add and remove people and set their roles, add [SCIM](/admin/scim) after SSO works.
 
@@ -12,10 +12,13 @@ SSO is for signing in. To have Okta also add and remove people and set their rol
 - **Plan:** Enterprise.
 - **Who can set it up:** Owner or Admin.
 - **Email domain:** at least one, added under **Settings > Email Domains**.
-- **Identity provider:** Okta, using OpenID Connect (OIDC). One provider per organization.
+- **Identity provider:** Okta or OneLogin, using OpenID Connect (OIDC). One provider per organization.
 - **Okta access:** you can create app integrations and edit an authorization server.
+- **OneLogin access:** you can add apps in the OneLogin admin portal.
 
 This is the Okta sign-in app. It is separate from the [Okta integration](/integrations/okta), which syncs your employees and applications into June.
+
+The OneLogin sign-in app is likewise separate from the [OneLogin integration](/integrations/onelogin), which syncs your people, roles and apps into June.
 
 ## Set up Okta SSO
 
@@ -24,7 +27,7 @@ This is the Okta sign-in app. It is separate from the [Okta integration](/integr
     Go to **Settings > Email Domains** and add the domain your people sign in with. Until you do, the Okta card on **Settings > Authentication** is disabled.
   </Step>
   <Step title="Create the app in Okta">
-    In the Okta admin console, go to **Applications > Applications**, click **Create App Integration**, choose **OIDC - OpenID Connect**, then **Web Application**, and click **Next**. Name it, for example, `June SSO`.
+    In the Okta admin console, go to **Applications > Applications**, click **Create App Integration**, choose **OIDC - OpenID Connect**, then **Web Application**, and click **Next**. Name it, for example, `JuneOps SSO`.
   </Step>
   <Step title="Set the redirect URI and assignments">
     Set **Sign-in redirect URI** to `https://auth.juneops.com/oauth2/idpresponse`. Under **Assignments**, choose who can use the app: everyone, selected groups, or skip for now. Assigned people can sign in to June through Okta. If [SCIM](/admin/scim) is off, they join June as a Member the first time they do. With SCIM on, the SCIM app adds people instead. Click **Save**.
@@ -64,34 +67,77 @@ This is the Okta sign-in app. It is separate from the [Okta integration](/integr
 
 When it works, **Settings > Authentication > Okta** shows a green **Active SSO Provider** box and your configuration, with the secret masked.
 
+## Set up OneLogin SSO
+
+<Steps>
+  <Step title="Add your email domain in June">
+    Go to **Settings > Email Domains** and add the domain your people sign in with. Until you do, the OneLogin card on **Settings > Authentication** is disabled.
+  </Step>
+  <Step title="Create the app in OneLogin">
+    In the OneLogin admin portal, go to **Applications > Applications** and click **Add App**. Search for `OpenId Connect` and choose **OpenId Connect (OIDC)**. Name it, for example, `JuneOps SSO`, and click **Save**.
+  </Step>
+  <Step title="Set the redirect URI">
+    On the app's **Configuration** tab, set **Redirect URIs** to `https://auth.juneops.com/oauth2/idpresponse`, then click **Save**.
+  </Step>
+  <Step title="Set the app type and copy the credentials">
+    On the app's **SSO** tab, set **Application Type** to **Web**. Under **Token Endpoint**, set **Authentication Method** to **POST**. This is required: with **Basic**, sign-in to June fails.
+
+    Click **Save**. Then copy three things from the same tab: the **Client ID**, the **Client Secret** (click **Show client secret**), and the **Issuer URL**, such as `https://SUBDOMAIN.onelogin.com/oidc/2`. Copy the Issuer URL without the **Well-known Configuration** link next to it.
+  </Step>
+  <Step title="Give people access">
+    Choose who can sign in to June through OneLogin. In OneLogin, roles give people apps:
+
+    - **By role (usual):** on the app's **Access** tab, under **Roles**, click each role that can use the app, then click **Save**. Everyone in those roles gets the app, including people added to the role later.
+    - **One person at a time:** for an exception, such as testing with your own account, go to the main **Users** menu, open the person, and on their **Applications** tab click **+**, choose the app, then click **Continue** and **Save**.
+
+    The app's own **Users** tab lists who has access. People with access join June as a Member the first time they sign in.
+  </Step>
+  <Step title="Enter the details in June">
+    Go to **Settings > Authentication** and click the **OneLogin** card. Enter the issuer URL, client ID and client secret, then click **Save**.
+  </Step>
+  <Step title="Confirm">
+    <Warning>
+      Once SSO is on, everyone on your email domains, including you, signs in through OneLogin. If a mistake in the OneLogin app locks people out, contact support@juneops.com.
+    </Warning>
+
+    June asks you to confirm and warns that all existing users will need to sign back in. That means each person's next sign-in goes through OneLogin. Nobody is signed out when you click **Configure**.
+
+    Setup can take a few minutes, during which June may be briefly unavailable. Choose a quiet time, then click **Configure**.
+  </Step>
+</Steps>
+
+When it works, **Settings > Authentication > OneLogin** shows a green **Active SSO Provider** box and your configuration, with the secret masked.
+
 ## What changes for people
 
-- **Signing in** works from the June sign-in page: enter the work email, click **Continue**, and Okta takes them the rest of the way. If someone tries a password or Google instead, June sends them to Okta, or asks them to continue with their work email.
-- **New people** get a June account the first time they sign in, with their name and email from Okta. They join as **Member**. Change their role under **Settings > Members**. See [Members and roles](/admin/roles).
+- **Signing in** works from the June sign-in page: enter the work email, click **Continue**, and your identity provider takes them the rest of the way. If someone tries a password or Google instead, June sends them to Okta or OneLogin, or asks them to continue with their work email.
+- **New people** get a June account the first time they sign in, with their first name, last name and email from your identity provider. They join as **Member**. Change their role under **Settings > Members**. See [Members and roles](/admin/roles).
 - **Existing accounts** are matched by email, so people keep their history.
-- **With SCIM on**, signing in through Okta no longer adds anyone. Okta assigns people.
+- **With SCIM on**, signing in through Okta no longer adds anyone. Okta assigns people. SCIM works with Okta only.
 
 ## Update or rotate credentials
 
 **Who can do this:** Owner, Admin.
 
-Go to **Settings > Authentication > Okta** and click **Edit**. Change the fields you need, leaving **Client Secret** blank to keep the current secret, then click **Update** and confirm.
+Go to **Settings > Authentication** and open your provider, **Okta** or **OneLogin**. Click **Edit**. Change the fields you need, leaving **Client Secret** blank to keep the current secret, then click **Update** and confirm.
 
 ## Remove SSO
 
 **Who can do this:** Owner, Admin.
 
-Click **Delete** on **Settings > Authentication > Okta**, then confirm. People keep their access to June and sign in with email and password or Google again. If SCIM was on, it turns off too.
+Click **Delete** on your provider's page under **Settings > Authentication**, then confirm. People keep their access to June and sign in with email and password or Google again. If SCIM was on, it turns off too.
 
 ## If something looks wrong
 
 | What you see | Cause | Fix |
 |---|---|---|
-| The Okta card is disabled | No email domain yet | Add one under **Settings > Email Domains** |
+| The Okta or OneLogin card is disabled | No email domain yet | Add one under **Settings > Email Domains** |
 | "Invalid Okta Issuer URL" | The Issuer URL is not an okta.com address in the form `https://TENANT.okta.com` | Copy the Issuer URI again from your authorization server. It must be on okta.com, because custom Okta domains are not supported |
-| "Client Secret is required when configuring a new SSO provider." | The secret field is empty on first setup | Paste the Client Secret from Okta |
+| "Invalid OneLogin Issuer URL" | The Issuer URL is not in the form `https://SUBDOMAIN.onelogin.com/oidc/2` | Copy the **Issuer URL** again from the app's **SSO** tab in OneLogin, without a trailing slash |
+| "Client Secret is required when configuring a new SSO provider." | The secret field is empty on first setup | Paste the Client Secret from Okta or OneLogin |
+| Sign-in through OneLogin fails with an error after the OneLogin sign-in page | The app's token endpoint **Authentication Method** is **Basic** | Set it to **POST** on the app's **SSO** tab |
 | Sign-in fails right after you save | June is still applying SSO, which can take a few minutes | Wait and try again |
-| "Your organization requires SSO. Please continue with your work email." | The person tried a password or Google on your domain | Enter the work email and continue to Okta |
+| "Your organization requires SSO. Please continue with your work email." | The person tried a password or Google on your domain | Enter the work email and continue to your identity provider |
 | "SSO is disabled for your organization. Please use another method to sign in." | SSO was removed | Sign in with email and password or Google |
 | "Your account is inactive. Please contact your administrator." | The person's account is deactivated | Ask your Owner or an Admin |
 | "Cannot remove email domain" | An organization always needs at least one email domain | Add the new domain first, then remove the old one |
@@ -100,7 +146,7 @@ Click **Delete** on **Settings > Authentication > Okta**, then confirm. People k
 
 <AccordionGroup>
   <Accordion title="Can we use Microsoft Entra or Google Workspace as the SSO provider?">
-    No. Okta is the only SSO provider.
+    No. Okta and OneLogin are the SSO providers.
   </Accordion>
 </AccordionGroup>
 
@@ -109,3 +155,4 @@ Click **Delete** on **Settings > Authentication > Okta**, then confirm. People k
 - [SCIM](/admin/scim): Okta adds, updates and removes people
 - [Members and roles](/admin/roles): change a new person's role
 - [Okta integration](/integrations/okta): sync employees and applications from Okta
+- [OneLogin integration](/integrations/onelogin): sync people, roles and apps from OneLogin
