@@ -1,17 +1,18 @@
 ---
 sidebarTitle: 'OneLogin'
 title: 'OneLogin Integration'
-description: 'Complete integration guide for connecting OneLogin with June to sync your users, apps and sign-ins'
+description: 'Complete integration guide for connecting OneLogin with June to sync your users, apps and sign-ins, and to act on users and app access'
 icon: '/images/onelogin-dark-mode.svg'
 ---
 
-Connect your OneLogin account with June to bring in your users, the apps they have, and their sign-in activity.
+Connect your OneLogin account with June to bring in your users, the apps they have, and their sign-in activity. Admins can also act on OneLogin users from June and give or take away app access when a request is approved.
 
 ## What you'll accomplish
 - Create a OneLogin API credential with **Manage All** access
 - Provide June with your OneLogin URL, client ID and client secret
 - Map your OneLogin custom fields (optional)
 - Enable automated identity data ingestion
+- Act on OneLogin users and roles from June, and use OneLogin roles in access policies
 
 ## Capabilities
 
@@ -27,6 +28,48 @@ Once connected, June provides the following capabilities for OneLogin:
 | **Groups** | OneLogin roles and groups show in June as groups, with their members. |
 | **Sign-in activity** | June shows each person's last OneLogin sign-in. When someone signs in to an app through OneLogin, June records it as their last use of that app. |
 
+### Security Actions
+
+An admin can ask June to do these for a person, in June's chat or in Slack, or as a step in a runbook such as onboarding and offboarding.
+
+| Capability | Description |
+|------------|-------------|
+| **Suspend user in OneLogin** | Suspend a user so they can't sign in until unsuspended. June won't suspend your organization's owner. |
+| **Unsuspend user in OneLogin** | Lift a suspension so the user can sign in again. If the user is locked rather than suspended, June says so and suggests unlocking instead. |
+| **Unlock user in OneLogin** | Lift a lock so the user can sign in with their current password. If the user is suspended rather than locked, June says so. |
+| **Expire user password in OneLogin** | The user chooses a new password at their next sign-in. June won't do this while the user is suspended or locked, because it would also lift the suspension or lock. |
+| **Reset user MFA in OneLogin** | Remove all of the user's MFA methods, so they set up MFA again at their next sign-in. |
+| **Sign user out of OneLogin** | End the user's OneLogin sessions. |
+
+Nobody can suspend, unsuspend or unlock themselves through June.
+
+### Role Management
+
+| Capability | Description |
+|------------|-------------|
+| **Add user to OneLogin role** | Add a person to a role. This gives them the apps the role gives. |
+| **Remove user from OneLogin role** | Remove a person from a role. |
+| **List OneLogin roles** | Show your OneLogin roles with the apps each one gives. |
+
+If the person is already in the requested state (already suspended, already in the role, and so on), June says so and changes nothing. After each action, June shows the change on the person right away (status, roles and apps), without waiting for the next sync.
+
+<Note>
+OneLogin doesn't let June remove a role that a OneLogin mapping gives, and keeps it. June tells you the mapping gives the role and doesn't claim it was removed. To take the role away, change the mapping in OneLogin. OneLogin removes the role the next time it applies mappings.
+</Note>
+
+### Access policies
+
+An access policy gives and takes away app access when a request is approved. For OneLogin, a policy gives an app by adding the person to a OneLogin role, and takes it away by removing them from that role.
+
+- Only roles can be chosen, not OneLogin groups, because OneLogin gives apps through roles.
+- When you choose the role, each role shows the apps it gives. If it gives the policy's app, the app is named (for example "Figma + 23 others"). Otherwise you see the number of apps, with the full list on hover.
+- Removing a role takes away only the apps that no other role or direct assignment gives the person.
+- People can request access in Slack, and June confirms in the same thread when access is ready.
+
+### Who can use these actions
+
+By default, Admins and Owners. Custom roles need the action allowed for that role. To save an access policy that uses an action, the person saving it must be allowed to use that action.
+
 ## Prerequisites
 
 Before starting the integration, ensure you have:
@@ -41,7 +84,7 @@ OneLogin offers a few fixed access levels for an API credential, and **Manage Al
 |----------------|-----------------|
 | Read your users, roles, groups and apps, who has each app, and sign-in events | **Read All**. Lower levels can't read who has each app. |
 | Give or remove app access when an access request is approved | **Manage All**. OneLogin gives apps through roles, and only Manage All can add or remove a person's role. |
-| Lock, unlock, reset MFA, suspend and reactivate users | **Manage All**. It is the only level that can lock a user or remove their MFA factors. |
+| Suspend, unsuspend and unlock users, expire passwords, reset MFA, sign users out, and add and remove roles | **Manage All**. It is the only level that can change a person's roles or remove their MFA factors. |
 
 With **Read All**, June still syncs everything on this page, but it can't act on access requests or make changes to users in OneLogin.
 
