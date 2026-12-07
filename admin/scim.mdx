@@ -1,37 +1,38 @@
 ---
 title: 'SCIM'
-description: 'Make Okta the one place that decides who is in June and what role they have.'
+description: 'Make Okta or OneLogin the one place that decides who is in June and what role they have.'
 ---
 
-SCIM provisioning connects June to Okta so Okta decides who has access and what role they hold. Assign someone in Okta and they join June. Unassign or deactivate them and they leave. Put them in a group and they get that group's role. Okta is the only supported provider.
+SCIM provisioning connects June to Okta or OneLogin so your identity provider decides who has access and what role they hold. Give someone access in your identity provider and they join June. Remove their access or delete them and they leave. Put them in a group and they get that group's role. Okta and OneLogin are the supported providers.
 
 <Warning>
-  Turning on SCIM can demote your existing Admins. When Okta first sends someone who already has a June account, their roles come only from their Okta groups. If their role group has not been pushed yet, they become **Member** and lose Admin access until it is. Push every role group, such as `june-admin`, before you assign `june-members`. The Owner is never changed.
+  Turning on SCIM can demote your existing Admins. When your identity provider first sends someone who already has a June account, their roles come only from their groups. If their role group has not reached June yet, they become **Member** and lose Admin access until it does. In Okta, push every role group, such as `june-admin`, before you assign `june-members`. In OneLogin, create the `June roles` rule before you give the app to `june-members`. The Owner is never changed.
 </Warning>
 
 ## Requirements
 
 - **Plan:** Enterprise.
-- **SSO:** [Okta SSO](/admin/sso) is set up and active.
+- **SSO:** [SSO](/admin/sso) with your provider is set up and active.
 - **Turn SCIM on or off, generate a token:** Owner only.
 - **See the section, copy the URL, set a group's role:** Owner, Admin, or a role with **Manage Members**.
 - **Okta:** you are an Okta admin and can create app integrations.
+- **OneLogin:** you are a OneLogin admin and can add apps and create roles.
 - **Email domains:** people's emails are on a domain under **Settings > Email Domains**. June adds only people on those domains.
 
 ## What changes in June when SCIM is on
 
-- Okta is the only way people join. SSO sign-in and invitations add nobody. **Invite Member** on **Settings > Members** is replaced by a **Managed via SCIM** badge.
-- People Okta adds show a **SCIM provisioned** badge. You change their roles by changing their Okta groups, and you remove them in Okta. Their names and emails come from Okta, and their name is read-only in **Settings > Personal Information**.
+- Your identity provider is the only way people join. SSO sign-in and invitations add nobody. **Invite Member** on **Settings > Members** is replaced by a **Managed via SCIM** badge.
+- People your identity provider adds show a **SCIM provisioned** badge. You change their roles by changing their groups, and you remove them in your identity provider. Their names and emails come from your identity provider, and their name is read-only in **Settings > Personal Information**.
 - A person's roles are the roles of their groups. They are **Member** only when none of their groups gives a role.
-- Okta never changes or removes the Owner or June AI.
+- Your identity provider never changes or removes the Owner or June AI.
 
-## Plan your Okta groups
+## Role groups
 
-`june-members` is the assignment group: everyone who should have access to June. An existing group such as "All Employees" works instead.
+`june-members` is the assignment group: everyone who should have access to June.
 
 Each role group gives its members a role. Name it `june-` plus the role name in lowercase, with hyphens for spaces.
 
-| Okta group | June role |
+| Group name | June role |
 |---|---|
 | `june-admin` | Admin |
 | `june-software-procurement` | Software Procurement |
@@ -41,13 +42,19 @@ Each role group gives its members a role. Name it `june-` plus the role name in 
 
 - Singular or plural both match, so `june-admins` also maps to Admin.
 - June applies the name match once, when the group first arrives. Renaming the group later does not change its role.
-- You can change a group's role under **Settings > Authentication > Okta > Groups**. **No role** removes that role from the group's members. You can only choose roles within your own access.
+- You can change a group's role under **Settings > Authentication > Okta > Groups** or **Settings > Authentication > OneLogin > Groups**. **No role** removes that role from the group's members. You can only choose roles within your own access.
 - A person in two role groups holds both roles. Owner cannot come from a group.
 - Being in a role group does not add someone to June. They also need to be in `june-members`.
 
+## Set up SCIM with Okta
+
+### Plan your Okta groups
+
+An existing group such as "All Employees" works instead of `june-members`.
+
 Keep role groups separate from `june-members`, because Okta does not support one group for both assigning and pushing. To manage one group instead of two, add an Okta group rule that puts the members of your role groups into `june-members`.
 
-## Set up SCIM
+### Steps
 
 <Steps>
   <Step title="Turn SCIM on in June">
@@ -83,6 +90,76 @@ Keep role groups separate from `june-members`, because Okta does not support one
   </Step>
 </Steps>
 
+## Set up SCIM with OneLogin
+
+### Plan your OneLogin roles
+
+In OneLogin, roles give people apps. Each role a person holds arrives in June as a group with the same name, and you choose that group's June role in June.
+
+- **Access:** create a role `june-members` for everyone who should have access to June. An existing role such as "All Employees" works instead.
+- **June roles:** use the roles you already have, such as "IT Admins", and choose their June role after they arrive. Or create roles named as in the table above, such as `june-admin`, and June chooses the role for you.
+
+A person needs the access role to be added to June. Their other roles alone do not add them.
+
+### Steps
+
+<Steps>
+  <Step title="Turn SCIM on in June">
+    As Owner, go to **Settings > Authentication > OneLogin**, scroll to **SCIM provisioning**, and turn on the switch. June creates a token and copies it to your clipboard. Copy the **URL** as well.
+
+    June shows the token once. If you lose it, click **Generate new token**.
+  </Step>
+  <Step title="Add the SCIM app in OneLogin">
+    OneLogin provisions through its own app, so you add a second app. People keep signing in through the JuneOps SSO app, and nobody signs in through this one.
+
+    1. Go to **Applications > Applications** and click **Add App**.
+    2. Search for `SCIM Provisioner with SAML` and choose **SCIM Provisioner with SAML (SCIM v2 Enterprise, SCIM2 PATCH for Groups)**. Other versions in the list change groups in a way June does not accept.
+    3. Name it `JuneOps SCIM`. Turn off **Visible in portal**. Click **Save**.
+  </Step>
+  <Step title="Connect the app to June">
+    1. On the **Configuration** tab, set **SCIM Base URL** to June's URL and **SCIM Bearer Token** to the June token.
+    2. OneLogin requires **SAML Audience URL** and **SAML Consumer URL**, and June does not use them. Enter `https://app.juneops.com` in both.
+    3. Leave **SCIM JSON Template** as it is. Click **Save**.
+    4. Under **API Connection**, click **Enable**. **API Status** shows **Enabled**.
+  </Step>
+  <Step title="Turn on provisioning">
+    On the **Provisioning** tab:
+
+    1. Check **Enable provisioning**.
+    2. Under **Require admin approval before this action is performed**, uncheck **Create user**, **Delete user** and **Update user**.
+    3. For **When users are deleted in OneLogin, or the user's app access is removed, perform the below action**, choose **Suspend**.
+    4. For **When user accounts are suspended in OneLogin**, choose **Suspend**.
+    5. Click **Save**.
+
+    With **Suspend**, June keeps the person's account and history and removes them from your organization, so they return with the same account if you add them back.
+  </Step>
+  <Step title="Send groups with each person">
+    1. On the **Parameters** tab, open **SCIM Username**, set its value to **Email**, and click **Save**.
+    2. Open **Groups**. Under **Flags**, check **Include in User Provisioning** and leave **Include in SAML assertion** unchecked. Leave **Value** empty. Click **Save**.
+
+    **Include in User Provisioning** appears only after you turn on provisioning.
+  </Step>
+  <Step title="Create the roles in OneLogin">
+    Go to **Users > Roles** and create `june-members`, and any `june-` roles you planned. Skip roles you already have.
+  </Step>
+  <Step title="Map the roles to groups">
+    On the app's **Rules** tab, click **Add Rule**.
+
+    1. **Name**: `June roles`. Leave **Conditions** empty, so the rule applies to everyone.
+    2. Under **Actions**, change the first dropdown to **Set Groups in JuneOps SCIM** and choose **Map from OneLogin**.
+    3. Set **For each** to **role**, and **with value that matches** to `.*`. The dialog reads "set JuneOps SCIM Groups named after roles".
+    4. Click **Save**.
+
+    `.*` sends every role a person holds. To send fewer, use a pattern that matches only the roles June needs, such as `june-.*`.
+  </Step>
+  <Step title="Give the app to june-members">
+    On the app's **Access** tab, give the app to the `june-members` role only, and click **Save**. Then choose **More Actions > Reapply entitlement mappings**. Everyone in `june-members` joins June, and each of their roles arrives as a group.
+  </Step>
+  <Step title="Check each group's role in June">
+    Go to **Settings > Authentication > OneLogin**. Under **Groups**, each OneLogin role appears with its number of people. For a role named as in the table above, the June role is already chosen. For any other role, pick a June role, or leave **No role** so the group gives nothing.
+  </Step>
+</Steps>
+
 ## What each Okta action does in June
 
 | In Okta | In June |
@@ -99,21 +176,40 @@ Keep role groups separate from `june-members`, because Okta does not support one
 
 While a person is unassigned, signing in with SSO does not bring them back. Only assigning them in Okta does.
 
-People already in June whom Okta never sends stay as they are, and you manage them in June.
+## What each OneLogin action does in June
+
+| In OneLogin | In June |
+|---|---|
+| Give someone the `june-members` role, or the app | They join June. Their roles come from their groups, or Member if none. Someone who already has a June account is matched by email and keeps their history |
+| Remove the role or the app, or delete the person | They are removed from your organization. Their account and history are kept |
+| Suspend a person | Same as removing them |
+| Add them back | They return with the same account |
+| Add a role | It arrives as a group if it is new to June, and they gain the group's June role, if they also have `june-members` |
+| Remove a role | They leave its group and lose its June role. With no other role from a group, they are Member |
+| Change a person's name or email | June updates it, unless their June account is also in another organization or the new email is off your domains |
+
+While a person is removed, signing in with SSO does not bring them back. Only giving them access in OneLogin does.
+
+People already in June whom your identity provider never sends stay as they are, and you manage them in June.
 
 ## Generate a new token
 
 **Who can do this:** Owner.
 
-On the **Token** row, click **Generate new token** and confirm. The current token stops working right away, so Okta stops updating June until you paste the new token into the Okta app's **Authorization** field. June shows when the token was last used.
+On the **Token** row, click **Generate new token** and confirm. The current token stops working right away, so your identity provider stops updating June until you paste the new token in.
+
+- **Okta:** paste it into the Okta app's **Authorization** field.
+- **OneLogin:** paste it into **SCIM Bearer Token** on the app's **Configuration** tab and click **Save**.
+
+June shows when the token was last used.
 
 ## Turn SCIM off
 
 **Who can do this:** Owner.
 
-Turn off the **SCIM provisioning** switch and confirm. Okta stops adding and removing people. Everyone keeps their access and roles, and you manage people and roles in June again. Invitations and SSO sign-in add people again. Also turn off provisioning on the Okta app's **Provisioning** tab.
+Turn off the **SCIM provisioning** switch and confirm. Your identity provider stops adding and removing people. Everyone keeps their access and roles, and you manage people and roles in June again. Invitations and SSO sign-in add people again. Also turn off provisioning in your identity provider: on the Okta app's **Provisioning** tab, or by unchecking **Enable provisioning** on the OneLogin app's **Provisioning** tab.
 
-To undo, turn the switch back on. That creates a new token to paste into Okta. Okta does not resend changes it could not send while SCIM was off. Retry them from Okta's **Dashboard > Tasks**, or click **Force Sync** under **Provisioning > To App**.
+To undo, turn the switch back on. That creates a new token to paste into your identity provider. Okta does not resend changes it could not send while SCIM was off. Retry them from Okta's **Dashboard > Tasks**, or click **Force Sync** under **Provisioning > To App**.
 
 Deleting SSO also turns SCIM off.
 
@@ -122,20 +218,23 @@ Deleting SSO also turns SCIM off.
 | What you see | What to check |
 |---|---|
 | Someone you added in Okta is not in June | They are in `june-members`, because a role group alone does not add them. Their email is on one of your email domains. SCIM is on and the Okta app has the current token. **Create Users** is enabled under **Provisioning > To App** |
-| Someone has Member instead of their group's role | They are in both `june-members` and the role group. Then click **Push Now** for that group on Okta's **Push Groups** tab |
+| Someone you gave access in OneLogin is not in June | They have the `june-members` role. Their email is on one of your email domains. SCIM is on, **API Status** is **Enabled**, and **Enable provisioning** is checked. On the app's **Users** tab, look for a failed task and click **Retry** |
+| Someone has Member instead of their group's role | In Okta, they are in both `june-members` and the role group. Then click **Push Now** for that group on Okta's **Push Groups** tab. In OneLogin, they have the role, the `June roles` rule is in place, and the role's group has a June role under **Groups** in June |
 | A group you created in Okta does not appear in June | Groups appear only after you push them from Okta's **Push Groups** tab |
+| Groups or roles from OneLogin are missing in June | The `June roles` rule exists on the app's **Rules** tab, and you ran **More Actions > Reapply entitlement mappings** |
 | Okta says the connection failed | The SCIM URL is right and **Authorization** holds the current token |
-| You cannot change someone's roles in June | They show **SCIM provisioned**. Change their Okta groups |
-| Your Admins became Members | Push their role group from Okta. Their role returns once it syncs |
+| OneLogin **API Connection** does not enable | **SCIM Base URL** and **SCIM Bearer Token** hold the current URL and token |
+| You cannot change someone's roles in June | They show **SCIM provisioned**. Change their groups in your identity provider |
+| Your Admins became Members | Okta: push their role group. OneLogin: check the `June roles` rule and run **More Actions > Reapply entitlement mappings**. Their role returns once it syncs |
 
 ## FAQ
 
 <AccordionGroup>
   <Accordion title="How do I add a contractor?">
-    Add them in Okta with an email on one of your domains and assign them to the June SCIM app. Invitations are off while SCIM is on.
+    Add them in your identity provider with an email on one of your domains. In Okta, assign them to the June SCIM app. In OneLogin, give them the `june-members` role. Invitations are off while SCIM is on.
   </Accordion>
   <Accordion title="Can I use Microsoft Entra?">
-    No. Okta is the only supported provider.
+    No. Okta and OneLogin are the supported providers.
   </Accordion>
 </AccordionGroup>
 
@@ -144,4 +243,5 @@ Deleting SSO also turns SCIM off.
 - [SSO](/admin/sso): required before SCIM
 - [Members and roles](/admin/roles): what each role allows
 - [Okta integration](/integrations/okta): sync employees and applications from Okta
+- [OneLogin integration](/integrations/onelogin): sync people, roles and apps from OneLogin
 - [Audit log](/admin/audit-log): SCIM changes appear with June AI as the actor
