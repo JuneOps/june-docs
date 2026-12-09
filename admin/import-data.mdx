@@ -32,7 +32,7 @@ All four importers use the same steps.
 Things to plan around:
 
 - **Nothing is saved until you click Import.** **Cancel Import** discards the upload at any step before that.
-- **Auto-mapping needs exact headers.** June maps a column on its own only when the header matches the field name exactly, including capitals. Any other header still imports, but you map it by hand. There is no template to download, so the header rows below are the ones to copy.
+- **Auto-mapping needs exact headers.** June maps a column on its own only when the header matches the field name exactly, including capitals. Any other header still imports, but you map it by hand. Each importer below has a CSV template with the exact headers.
 - **Map every required field.** If a required field is missing, the rows fail in Review Data.
 - **One invalid row blocks the whole file.** The Invalid Records table shows each problem row's data and the error. Find the row by its data, not by the Row number, which counts only the invalid rows. Fix the CSV and click **Upload New File**.
 - **A blank cell leaves the current value alone** on a record that already exists.
@@ -41,28 +41,70 @@ Things to plan around:
 
 ## Assets
 
+Use an asset import for hardware that doesn't come from Apple Business, Autopilot or a device tool, such as monitors, docks, phones and loaners.
+
+### Asset template
+
+- [Excel template](/files/june-asset-import-template.xlsx): every asset column, a dropdown for each column that needs an exact value, and a tab explaining each column. Fill in the **Devices** sheet, then save that sheet as CSV before you upload.
+- [CSV template](/files/june-asset-import-template.csv): the same columns, ready to fill in and upload.
+
+Both have three example rows. Delete them before you upload, and leave empty any column you don't need.
+
 Header row for the smallest file that works:
 
 ```csv
 Serial Number,Asset Product Name
 ```
 
-| Column | Required | Notes |
+Every column you can use, by what it fills in. Only Serial Number and Asset Product Name are required.
+
+| Column | Fills in | Notes |
 | --- | --- | --- |
-| Serial Number | No | Identifies the asset. A row without one adds no asset. A serial number June already has updates that asset, including devices synced from your device tool. |
-| Asset Product Name | Yes | Adds the product to your catalog if the name is new. |
-| Email | No | Assigns the asset to that person, and creates them if they are new. Must be a valid address. |
-| Department Name | No | Sets the department. Creates it if it is new. |
-| Location Name | No | Sets the location. The location must already exist, with the same name. |
+| Serial Number | Asset | Required. Identifies the asset. A serial number June already has updates that asset, including devices synced from your device tool. |
+| Asset Category | Asset | See the accepted values below. |
+| Asset Condition | Asset | See the accepted values below. |
+| Asset Status | Asset | See the accepted values below. Left empty, June sets it from the assignment. |
+| Ownership Type | Asset | See the accepted values below. |
+| Asset Tags | Asset | Leave empty. |
+| Asset Product Name | Product | Required. Matches a product by exact name. A new name adds the product to your catalog. |
+| Asset Product Description | Product | |
+| Manufacturer | Product | |
+| Model | Product | |
+| SKU | Product | |
+| Email | Assignee | Assigns the asset to that person. A new email creates the person. Must be a valid address. |
+| Location Name | Assignee | Assigns the asset to that location when there is no Email. The location must already exist, with the same name. |
+| Department Name | Department | Sets the asset's department, and creates it if it is new. With an Email in the row, it also changes that person's department. |
+| First Name, Last Name, Full Name | Person | Update the person in the Email column. |
+| Position, Employee Number, Username | Person | Update the person in the Email column. |
+| Status, Employment Type | Person | The person's employment details, such as `Active` and `Full-time`. Status here is not the asset's status. |
+| Personnel Type | Person | See the accepted values below. |
+| Hire Date, Leave Date | Person | Update the person in the Email column. |
+| Asset Purchase Date, Asset Cost, Currency | Purchase | Currency defaults to `USD`. |
+| Vendor, PO Number, PO Date | Purchase | |
+| Asset Lease Date, Asset Lease Expiration | Purchase | For leased assets. |
+| Asset Warranty Expiration | Purchase | |
+| Useful Life in Months | Purchase | The months the asset is depreciated over, such as `36`. See [Refresh and depreciation](/assets/refresh-and-depreciation). |
 
-Optional columns include Manufacturer, Model and SKU for the product, and Asset Condition, Asset Category, Asset Status and Ownership Type for the device. For purchase details, use Asset Purchase Date, Asset Cost, Vendor, PO Number and Asset Warranty Expiration. The Map Columns step lists every field you can use.
+The Person columns change the record of the person in the Email column, not the asset. Leave them empty unless you mean to change that person's details in June.
 
-Values to plan around:
+Values to plan around. In the Excel template, the first five columns below have a dropdown.
 
-- **Asset Category:** computer, mobile_device, tablet, apple_tv, monitor, keyboard, mouse, dock, headset, headphones, peripheral_other or other. Capitals do not matter, and a value June does not recognize becomes other.
-- **Asset Condition:** new, good, needs_repair, broken or unknown.
-- **Asset Cost:** a plain number such as 2499.00. Leave out currency symbols and commas.
-- **Dates:** use YYYY-MM-DD.
+| Column | Accepted values |
+| --- | --- |
+| Asset Category | `computer`, `mobile_device`, `tablet`, `apple_tv`, `monitor`, `keyboard`, `mouse`, `dock`, `headset`, `headphones`, `peripheral_other`, `other` |
+| Asset Condition | `new`, `good`, `needs_repair`, `broken`, `unknown`, exactly as written |
+| Ownership Type | `corporate`, `personal`, `other`, exactly as written |
+| Asset Status | `Deployed`, `Available`, `In Repair`, `Pending Return`, `Lost`, `Legal Hold`, `Decommissioned`, `Recycled`, `Other` |
+| Personnel Type | `personnel`, `contractor`, `service_account` |
+| Asset Cost | A plain number, such as `2499.00` |
+| Dates | `YYYY-MM-DD`, such as `2024-03-15` |
+| Asset Tags | Leave empty. Tags import as one block of text, not separate tags. |
+
+Any other value stops the file in Review Data, except in three columns, where June saves the row without telling you:
+
+- **Asset Category:** a value June does not recognize, such as `Mobile Device` or `Laptop`, becomes `other`.
+- **Asset Cost:** a currency symbol or comma, such as `$1,450`, imports the wrong amount.
+- **Dates:** another format, such as `03/15/2024`, leaves the date empty.
 
 Rows match as follows:
 
@@ -72,11 +114,11 @@ Rows match as follows:
 - Department by Department Name
 - Location by Location Name
 
-To clear a value on an existing asset, put the word NULL in the cell.
+To clear a value on an existing asset, put the word `NULL` in the cell.
 
 ### Assignment and status
 
-When a row has an email, June assigns the asset to that person. When it has a location and no email, June assigns it to the location. June then sets the asset's status to match, as described in [Asset status](/assets/asset-status). A status you import, such as IN_REPAIR, is kept.
+When a row has an email, June assigns the asset to that person. When it has a location and no email, June assigns it to the location. Fill one of the two: with both, the asset goes to the person, and that person's location changes to the one in the row. June then sets the asset's status to match, as described in [Asset status](/assets/asset-status). A status you import, such as `IN_REPAIR`, is kept.
 
 If a connected device tool manages the device, June sends the new assignment to that tool first. If the tool does not know the device, the asset becomes **Awaiting Enrollment**.
 
@@ -84,7 +126,7 @@ Results appear in [Assets](/assets/assets). Click **View Assets** to open the in
 
 ## Products
 
-Header row:
+Download the [product template](/files/june-product-import-template.csv), delete its two example rows, and add yours. Its header row:
 
 ```csv
 Asset Product Name,Asset Product Description,SKU,Manufacturer,Model
@@ -98,7 +140,7 @@ Asset Product Name,Asset Product Description,SKU,Manufacturer,Model
 | Manufacturer | No | |
 | Model | No | |
 
-A product with an existing name is updated with the non-blank cells. Nothing is deleted. Leave a cell blank to keep its current value; NULL does not clear product fields.
+A product with an existing name is updated with the non-blank cells. Nothing is deleted. Leave a cell blank to keep its current value; `NULL` does not clear product fields.
 
 New products appear in **Assets** > **Product Catalog**, with no assets until an asset import or a sync adds devices.
 
@@ -106,7 +148,7 @@ Jamf Pro, Kandji, Apple Business and Microsoft Entra overwrite a product's name,
 
 ## Departments
 
-Header row:
+Download the [department template](/files/june-department-import-template.csv), delete its two example rows, and add yours. Its header row:
 
 ```csv
 Department Name
@@ -120,7 +162,7 @@ New departments appear in **Resources** > **Departments** with no people assigne
 
 ## Locations
 
-Header row:
+Download the [location template](/files/june-location-import-template.csv), delete its two example rows, and add yours. Its header row:
 
 ```csv
 Location Name,Location Type,Address Line 1,Address Line 2,City,State Province,ZIP Postal Code,Country
@@ -129,11 +171,11 @@ Location Name,Location Type,Address Line 1,Address Line 2,City,State Province,ZI
 | Column | Required | Notes |
 | --- | --- | --- |
 | Location Name | Yes | Matches an existing location by exact name. A new name creates a location. |
-| Location Type | No | Office or warehouse. A new location is an office if you leave it out. |
+| Location Type | No | `office` or `warehouse`. A new location is an office if you leave it out. |
 | Address Line 1, Address Line 2, City, State Province, Country | No | |
 | ZIP Postal Code | No | Leading zeros are kept. |
 
-A location with an existing name is updated with the non-blank cells. To clear a value, put the word NULL in the cell.
+A location with an existing name is updated with the non-blank cells. To clear a value, put the word `NULL` in the cell.
 
 New locations appear in **Resources** > **Locations**. Import locations before the assets that use them, because an asset import never creates a location. See [Locations](/people/locations).
 
@@ -149,6 +191,9 @@ Google Workspace and Jamf Pro overwrite an imported location's address fields wh
 | **Department: Department name has already been taken** | The department already exists. Remove that row. |
 | **Department: Department name can't be blank** or **Location: Name can't be blank** | Fill in the name on every row, remove empty lines, and make sure the name column is mapped. |
 | An email error | The Email value is not a valid address. |
+| **'New' is not a valid condition**, or the same for another value | Asset Condition must be `new`, `good`, `needs_repair`, `broken` or `unknown`, exactly as written. Use the dropdown in the Excel template. |
+| **Ownership type is not included in the list** | Use `corporate`, `personal` or `other`, exactly as written. |
+| Assets show as Other instead of their category | Asset Category was not a value June recognizes. Use the values listed under [Assets](#assets), such as `mobile_device`. |
 | **Failed** is above zero after Import | For assets, usually a Location Name that does not match an existing location. Create it first, then import those rows again. |
 | Columns were not mapped automatically | The headers differ from the field names. Pick the field in Map Columns, or rename the headers and upload again. |
 | Costs import as zero or the wrong amount | The cost contains a currency symbol or a comma. Use a plain number. |
@@ -157,7 +202,7 @@ Google Workspace and Jamf Pro overwrite an imported location's address fields wh
 
 <AccordionGroup>
   <Accordion title="Can I upload an Excel file?">
-    No. Save the sheet as CSV first.
+    No. Save the sheet as CSV first. The [Excel template](/files/june-asset-import-template.xlsx) is for filling in assets with dropdowns; save its **Devices** sheet as CSV before you upload.
   </Accordion>
   <Accordion title="Can I import the same file twice?">
     Yes for assets, products and locations: rows match existing records, so a second import updates them. No for departments: the names now exist, so the file fails.
