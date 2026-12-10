@@ -24,6 +24,77 @@ Before starting the integration, ensure you have:
 - Network connectivity between June and Jamf Pro server
 - The Admin or Owner role in June
 
+## Privileges June needs
+
+You assign these privileges to the June API role in [Step 1](#step-1:-create-api-account-in-jamf-pro).
+
+### Required
+
+June needs these to sync devices, people and groups.
+
+<div className="privilege-table">
+
+| Privilege | Why June needs it |
+|-----------|-------------------|
+| `Read Computers` | To sync your Macs and their details. |
+| `Read Mobile Devices` | To sync your iPhones and iPads. |
+| `Read Users` | To match each device to the person it's assigned to. |
+| `Read Departments` | To show each device's department. |
+| `Read Buildings` | To sync your locations. |
+| `Read Mac Applications` | To sync the apps installed on each Mac. |
+| `Read Mobile Device Applications` | To sync the apps installed on each iPhone and iPad. |
+| `Read Smart Computer Groups` | To sync your smart groups of Macs. |
+| `Read Smart Mobile Device Groups` | To sync your smart groups of iPhones and iPads. |
+| `Read Static Computer Groups` | To sync your static groups of Macs, and to find a group when June adds a Mac to it. |
+| `Read Static Mobile Device Groups` | To sync your static groups of iPhones and iPads. |
+| `Read Computer Extension Attributes` | To sync your Macs' extension attribute values. |
+| `Read Mobile Device Extension Attributes` | To sync your iPhones' and iPads' extension attribute values. |
+
+</div>
+
+### Optional
+
+Each of these lets June take one kind of action. Leave out any you don't want June to take. Without a privilege, the tools that need it don't work: June's error names the missing privilege, and to take that action from June you'd need a custom tool on its own Jamf API client.
+
+<div className="privilege-table">
+
+| Privilege | Why June needs it |
+|-----------|-------------------|
+| `Read Computer PreStage Enrollments` | To show Macs assigned to a PreStage enrollment that haven't enrolled yet. |
+| `Update Computers` | To send assignee and location changes made in June back to Jamf Pro, and to set a Mac's text or pop-up extension attribute, such as a status your smart groups and policies act on. Without it, the **Set extension attribute** tool doesn't work. |
+| `Update Mobile Devices` | To send assignee and location changes made in June for iPhones and iPads back to Jamf Pro. |
+| `Assign Users to Mobile Devices` | To send assignee changes made in June for iPhones and iPads back to Jamf Pro. |
+| `Update Users` | To assign a device to a person from June. |
+| `View Computer Device Lock Pin` | To look up a Mac's device lock PIN when an admin asks. Without it, the **Fetch device lock PIN** tool doesn't work. |
+| `View Recovery Lock` | To look up a Mac's recovery lock password when an admin asks. Without it, the **Fetch recovery lock password** tool doesn't work. |
+| `View Disk Encryption Recovery Key` | To look up a Mac's FileVault recovery key when an admin asks. Without it, the **Fetch FileVault recovery key** tool doesn't work. |
+| `Delete Computers` | To delete a Mac's record from Jamf Pro. Without it, the **Delete asset** tool doesn't work. |
+| `Delete Mobile Devices` | To delete an iPhone's or iPad's record from Jamf Pro. Without it, the **Delete asset** tool doesn't work. |
+| `Send Computer Restart Command` | To restart a Mac. Without it, the **Restart device** tool doesn't work. |
+| `Send Mobile Device Restart Device Command` | To restart an iPhone or iPad. Without it, the **Restart device** tool doesn't work. |
+| `Send Computer Shut Down Command` | To shut down a Mac. Without it, the **Shut down device** tool doesn't work. |
+| `Send Mobile Device Shut Down Command` | To shut down an iPhone or iPad. Without it, the **Shut down device** tool doesn't work. |
+| `Send Computer Remote Lock Command` | To lock a Mac. Without it, the **Lock device** tool doesn't work. |
+| `Send Mobile Device Remote Lock Command` | To lock an iPhone or iPad. Without it, the **Lock device** tool doesn't work. |
+| `Send Computer Remote Desktop Command` | To turn Remote Desktop on or off for a Mac. Without it, the **Enable Remote Desktop** and **Disable Remote Desktop** tools don't work. |
+| `Send Declarative Management Command` | To make a device check in with Jamf Pro now. Without it, the **Force device check-in** tool doesn't work. |
+| `Send Command to Renew MDM Profile` | To renew a Mac's management profile and device identity certificate when it's expiring or the Mac has stopped checking in. The Mac installs it at its next check-in, once it's awake. Without it, the **Renew MDM profile** tool doesn't work. |
+| `Update Static Computer Groups` | To add a Mac to a static group, or remove it, so the profiles and policies you scope to that group, such as FileVault, apply to it. Without it, the **Add to static group** and **Remove from static group** tools don't work. |
+| `Create Managed Software Updates` | To schedule a macOS update by a deadline in the Mac's local time: the latest minor version, the latest major version, the latest of either, or a specific version. Jamf Pro can't cancel or change an update plan once it exists, and won't take a new one for a Mac while one is in progress. Without it, the **Schedule macOS update** tool doesn't work. |
+| `Read Managed Software Updates` | To check an update's progress, and whether a Mac already has an update in progress. Without it, the **Schedule macOS update** and **Read macOS update status** tools don't work. |
+| `Send Computer Remote Wipe Command` | To wipe a Mac. A wipe can't be undone once the Mac runs it. Without it, the **Wipe device** tool doesn't work. |
+| `Send Computer Unmanage Command` | To remove a Mac from Jamf management. After that, neither Jamf Pro nor June can manage, lock or wipe it, and the profiles Jamf installed are removed. Without it, the **Remove Jamf management** tool doesn't work. |
+| `Flush MDM Commands` | To clear the commands Jamf is still waiting to deliver to a device, such as a lock sent by mistake. Every waiting command for the device is cleared, and June names each one. Commands the device already ran and scheduled macOS updates stay as they are. Without it, the **Clear pending commands** tool doesn't work. |
+| `View MDM command information in Jamf Pro API` | To check whether a command reached a device, and to list its recent and waiting commands. Without it, the **Read device command status**, **List recent device commands** and **Clear pending commands** tools don't work. |
+
+</div>
+
+### Approval and who can use device actions
+
+Every action that changes a device asks a person to approve it before June sends anything to Jamf Pro.
+
+By default, only Owners and Admins can wipe a Mac, remove it from management, or clear its pending commands. Clearing is grouped with the other two because it can cancel a wipe that hasn't reached the Mac yet. To limit these to fewer people, open **Settings > Roles**. On the Admin role's **Tools** tab, set **Wipe device**, **Remove Jamf management** and **Clear pending commands** to **Block**. Then create a role, for example "Device security", with all three set to **Allow**, and give it to the people who should have them. See [Members and roles](/admin/roles).
+
 ## Setup Process
 
 ### Step 1: Create API Account in Jamf Pro
@@ -34,20 +105,7 @@ Before starting the integration, ensure you have:
     2. Navigate to Settings > System > API roles and clients
     3. Go to the API roles tab and click the "+" button to create a new API role
     4. Set the API role name to "June Integration"
-    5. Assign these privileges:
-      - To sync devices, people and groups:
-        - `Read Computers`, `Read Mobile Devices`, `Read Users`, `Read Departments`, `Read Buildings`
-        - `Read Mac Applications`, `Read Mobile Device Applications`
-        - `Read Smart Computer Groups`, `Read Static Computer Groups`, `Read Smart Mobile Device Groups`, `Read Static Mobile Device Groups`
-        - `Read Computer Extension Attributes`, `Read Mobile Device Extension Attributes`
-        - `Read Computer PreStage Enrollments` (optional): shows Macs assigned to a PreStage enrollment that haven't enrolled yet
-      - To send assignee and location changes made in June back to Jamf Pro: `Update Computers`, `Update Mobile Devices`, `Assign Users to Mobile Devices`, `Update Users`
-      - To look up device secrets when an admin asks: `View Computer Device Lock Pin`, `View Recovery Lock`, `View Disk Encryption Recovery Key`
-      - For device actions:
-        - `Delete Computers`, `Delete Mobile Devices`
-        - `View MDM command information in Jamf Pro API`, `Send Declarative Management Command`
-        - `Send Computer Remote Lock Command`, `Send Mobile Device Remote Lock Command`, `Send Computer Remote Desktop Command`
-        - `Send Mobile Device Restart Device Command`, `Send Mobile Device Shut Down Command`, `Send Computer Restart Command`, `Send Computer Shut Down Command`
+    5. Assign the privileges from [Privileges June needs](#privileges-june-needs): at least the required ones, plus any optional ones for the actions you want
     6. Click "Save"
   </Step>
   
@@ -110,7 +168,7 @@ Before starting the integration, ensure you have:
     - Sync Software Applications (installed apps)
     - Sync purchase data
     
-    It also lists the device actions June can take in Jamf Pro: delete a device, restart, shut down, lock, turn Remote Desktop on or off, force a check-in, and look up a device lock PIN, recovery lock password or FileVault recovery key. Device actions need the device action privileges from Step 1. June also sends assignee and location changes made in June back to Jamf Pro.
+    It also lists the device actions June can take in Jamf Pro: delete a device, restart, shut down, lock, turn Remote Desktop on or off, force a check-in, look up a device lock PIN, recovery lock password or FileVault recovery key, read or set a Mac's extension attribute, renew a Mac's MDM profile, add a Mac to or remove it from a static computer group, schedule a macOS update by a deadline and check its progress, wipe a Mac, remove a Mac from Jamf management, clear a device's pending commands, and check whether a command reached a device. Device actions need the optional privileges in [Privileges June needs](#privileges-june-needs). June also sends assignee and location changes made in June back to Jamf Pro.
   </Step>
 </Steps>
 
@@ -227,8 +285,9 @@ Repeat these steps once per event, so you end up with three webhooks.
   
   <Accordion title="Permission Errors">
     **Symptoms**: "Access denied" or "Insufficient privileges" errors
-    
+
     **Solutions**:
+    - When a device action fails for a missing privilege, June's error names the privilege. Add it to the June API role in Jamf Pro, using [Privileges June needs](#privileges-june-needs).
     - Review API account permissions in Jamf Pro
     - Ensure all required object permissions are granted
     - Check if permissions apply to the right scope (All Objects vs. specific categories)

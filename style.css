@@ -48,3 +48,14 @@
 .callout [data-component-part='callout-content'] {
   color: inherit !important;
 }
+
+/* Privilege tables: a narrower name column, so the reason gets the room. */
+.privilege-table table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.privilege-table th:first-child,
+.privilege-table td:first-child {
+  width: 40%;
+}
