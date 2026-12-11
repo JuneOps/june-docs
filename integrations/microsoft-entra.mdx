@@ -143,7 +143,8 @@ Bring only some of your Intune devices into June, such as the devices of one tea
 - In **Device groups**, enter the names of Microsoft Entra groups. Each name becomes a tag when you type a comma or press Enter. You can also paste a comma-separated list. You can enter up to 10 groups.
 - June brings in only the Intune devices that are members of at least one of the groups. Members of nested groups count.
 - Devices outside the groups are not brought into June.
-- Only devices are limited. People, groups, apps, and sign-ins still sync for your whole tenant. Azure virtual machines are not limited by **Device groups**.
+- Only devices are limited. People, groups, apps, and sign-ins still sync for your whole tenant.
+- Azure virtual machines are limited too. June shows only the virtual machines whose Microsoft Entra device is a member of one of the groups, with their activity and cost. A virtual machine that is not joined to Microsoft Entra is not shown.
 - Changes to group membership in Microsoft Entra are picked up on the next sync.
 
 The limit is applied by June. The permissions listed above are unchanged, no new permission is needed, and existing connections do not need to reconnect.
