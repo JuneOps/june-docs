@@ -75,12 +75,15 @@ June has five built-in roles, and the Owner can adjust any of them except Owner.
 | Assets | Everything, including device recovery keys | None | View inventory, procurement, depreciation and compliance; export | None |
 | Software | Everything, including passwords and license keys | Everything, including contract changes | View and export; no passwords, license keys or contract changes | None |
 | Access Policies | View, create, edit, enable, disable and delete, for software and AI limits | None | View | None |
+| Access Reviews | View, create and launch, decide, certify and delete | None | None | None |
 | AI usage | Everything, including changing spending limits | None | View usage, impact, costs and limits | View usage totals, employee usage, costs and limits |
 | Employees | View, add, edit, remove connected groups, export | View | View and export | None |
 | Groups, Departments, Locations | View, export group data, and add, edit and delete locations | View groups and departments | View, and export group data | None |
 | Settings | Integrations, credentials, organization settings, members, role definitions, custom tools, audit log | None | None | None |
 
-Software Procurement manages software contracts, renewals and payments. It does not see the asset fleet or Access Policies.
+Software Procurement manages software contracts, renewals and payments. It does not see the asset fleet, Access Policies or Access Reviews.
+
+Access Reviews has five permissions: **View Access Reviews**, **Create & launch Access Reviews**, **Decide Access Reviews**, **Certify Access Reviews** and **Delete Access Reviews**. Seeing, deciding or certifying a review needs these, not the software permissions. Member does not get View, because a review shows who was flagged and who is losing access. **Decide** and **Certify** are separate, so you can require a second person to certify. **View Access Reviews** also needs **All Employees** and **SaaS Subscriptions & licenses**, because a review lists people and their accounts. A custom role based on Admin starts with all five; one based on any other role, or on **Empty role**, starts with none.
 
 Owner and Admin differ by **Manage roles & permissions**, which only the Owner holds by default. The Owner also holds a single, protected seat that nobody can assign, edit or remove, and is the only one who turns [SCIM](/admin/scim) on or off. To transfer ownership, email support@juneops.com. June makes the change, and the previous Owner becomes an Admin.
 
