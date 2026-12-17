@@ -1,15 +1,13 @@
 ---
 sidebarTitle: 'Jira'
 title: 'Jira Integration'
+description: 'Connect Jira to June, configure webhooks, and sync assignees through the Atlassian directory.'
 icon: '/images/jira_logo.png'
 ---
-<Frame>
-  <img src="/images/integrations/jira-setup.png" alt="The Jira Service Management setup page in June, with Client ID and Client Secret fields and a Connect button" />
-</Frame>
-Connect your Jira environment with June to enable an intelligent AI agent that can triage, respond to, and manage tickets on your behalf.
+Connect Jira so June can triage tickets, reply to employees, and hand requests to IT. To keep assignees in sync, connect the [Atlassian directory](#atlassian-directory) during setup or later.
 
 <Info>
-June does **not** import your Jira backlog. June works on tickets you assign to it or mention it in. In the projects you track, June also records new tickets so it can link them to the people and devices they are about. See [Ticket context](/agents/ticket-context#linking-tickets-to-people-and-devices).
+June skips your existing Jira backlog. Use [Ticket sync](/help-desk/ticket-sync) to choose which new tickets become requests. You can also mention June in a comment.
 </Info>
 
 ## What you'll accomplish
@@ -17,6 +15,7 @@ June does **not** import your Jira backlog. June works on tickets you assign to 
 - Create a service account in Atlassian Admin
 - Generate OAuth 2.0 credentials for secure API access
 - Configure the June integration
+- Optionally sync assignees through the Atlassian directory
 - Set up webhooks so June can respond to ticket events
 - Learn how to trigger June to act on tickets
 
@@ -33,7 +32,7 @@ Before starting the integration, ensure you have:
 
 ### Triggering June
 
-There are two ways to have June act on a Jira ticket:
+You can involve June directly from Jira.
 
 <CardGroup cols={2}>
   <Card title="Mention June in a Comment" icon="at">
@@ -41,13 +40,15 @@ There are two ways to have June act on a Jira ticket:
   </Card>
   
   <Card title="Assign a Ticket to June" icon="user-check">
-    Assign any ticket to the June service account. June starts a request for it, comments on the ticket with a link to the request, and works on it.
+    Assign a ticket to the June service account. For projects using Ticket sync, choose **When assigned to June** to start a request on assignment.
   </Card>
 </CardGroup>
 
 ### Closing and Reopening Tickets
 
-When a ticket June is tracking is closed in Jira, June closes its request too. A ticket moved to a canceled status cancels the request, and a ticket moved to any other done status marks it Done. Reopening the ticket reopens the request and gives it to IT. See [Jira sync](/help-desk/requests#jira-sync) for the full rules.
+For a desk using Ticket sync, [match status values](/help-desk/ticket-sync#map-fields) to control how the request and ticket update each other. Check the issue type for any overrides.
+
+On the default desk without Ticket sync, closing a Jira tracking ticket closes its request. Reopening the ticket reopens the request and gives it to IT. See [Jira sync](/help-desk/requests#jira-sync) for the full rules.
 
 <Note>
   June recognizes a closed ticket by Jira's **Done** status category, not by the status name. Before you go live, open each workflow June works with and check that every closed and canceled status is in the Done category.
@@ -55,7 +56,7 @@ When a ticket June is tracking is closed in Jira, June closes its request too. A
 
 ### Comments and Edits
 
-Comments on a ticket reach its request in June, and edits to the ticket's title and description update the request. See [Comments and edits on the ticket](/help-desk/requests#comments-and-edits-on-the-ticket). To have June handle every ticket of an issue type as a specific request, see [Issue type mapping](#issue-type-mapping).
+In **Ticket sync**, [choose who sees comments](/help-desk/ticket-sync#choose-who-sees-comments) and [map fields](/help-desk/ticket-sync#map-fields) such as title and description. For the default desk without Ticket sync, see [Comments and edits on the ticket](/help-desk/requests#comments-and-edits-on-the-ticket).
 
 ### Available Actions
 
@@ -79,7 +80,7 @@ Once triggered, June can perform the following actions on Jira tickets:
   </Accordion>
   
   <Accordion title="Answer common questions">
-    Mention June in a comment to get AI-assisted responses based on your knowledge base and asset data.
+    Mention June in a comment to ask a question about the ticket or the devices involved.
   </Accordion>
   
   <Accordion title="Add context to new tickets">
@@ -178,22 +179,22 @@ The service account needs access to each Jira project you want to integrate with
 ### Step 4: Configure June Integration
 
 <Steps>
-  <Step title="Access June Integrations">
-    1. Log into June
-    2. Go to **Settings** > **Integrations**
-    3. Select **Jira Service Management** under **Available Integrations** (in the **Service Management** group)
+  <Step title="Enter your Jira credentials">
+    In June, go to **Settings** > **Integrations** and select **Jira Service Management**. Under **Jira access**, enter the **Client ID** and **Client Secret** from step 2.
   </Step>
-  
-  <Step title="Enter Credentials">
-    Provide the following information:
-    - **Client ID**: The `client_id` from Step 2
-    - **Client Secret**: The `client_secret` from Step 2
+
+  <Step title="Choose whether to sync assignees">
+    For two-way assignee sync, turn on **Atlassian directory** and enter your [organization ID and admin API key](#atlassian-directory). You can leave this off and connect the directory later.
+
+    <Frame caption="Jira access uses your service account. The optional directory uses an organization admin key.">
+      <img src="/images/integrations/jira-setup.png" alt="Jira setup with Client ID and Client Secret under Jira access. The Atlassian directory switch is on, revealing the organization ID and admin API key fields." />
+    </Frame>
+
+    Select **Connect Jira**. If Jira connects but directory verification fails, Jira stays connected. Retry from **Settings** on the integration.
   </Step>
-  
-  <Step title="Connect and Select Instance">
-    1. Click **Connect**
-    2. Verify the integration shows **Connected**
-    3. Once connected, choose **Edit** under **Connection Settings** to set the **Default Project Key**, the project where June creates new tickets. June also tracks new tickets in this project. You can enter several project keys separated by commas. This is optional and can be changed later.
+
+  <Step title="Choose a default project (optional)">
+    On the integration's **Settings** tab, choose **Edit** to set the **Default Project Key** and **Default Issue Type**. See [Ticket sync and project defaults](#ticket-sync-and-project-defaults) before setting up multiple projects.
   </Step>
   
   <Step title="Test the Connection">
@@ -202,102 +203,130 @@ The service account needs access to each Jira project you want to integrate with
     3. Resolve any authentication issues before proceeding
   </Step>
 
-  <Step title="Test ticket creation">
-    1. Open the **Connected** menu and select **Create Test Ticket**.
-    2. A ticket will be created in the default project you specified above.
-    3. Once the ticket is created, you can validate the ticket was created by the service account user.
-    4. Feel free to close or delete the ticket after testing.
+  <Step title="Test ticket creation (optional)">
+    If you set a default project, open **Connected** > **Create Test Ticket**. Check that the service account created the ticket in that project.
   </Step>
 </Steps>
+
+## Atlassian directory
+
+June matches employees to Jira accounts by verified email. With **Assignee** mapped in **Ticket sync**, changing the assignee in either app updates the other. June adds missing managed users with access to this Jira site as employees without granting them June workspace access.
+
+### Get the directory credentials
+
+1. As an organization admin, open [Atlassian Administration](https://admin.atlassian.com/) and select the organization that owns your Jira site. Copy the URL or the organization ID after `/o/`.
+2. Go to **Organization settings** > **API keys** > **API keys with scopes** and choose **Create API key**. Name the key and set an expiration date. See [Atlassian's API key guide](https://support.atlassian.com/organization-administration/docs/manage-an-organization-with-the-admin-apis/).
+3. Select **Read directories** (`read:directories:admin`) and **Read workspaces** (`read:workspaces:admin`). Choose **Create** and save the key securely.
+
+### Connect the directory in June
+
+| Jira connection | Where to start |
+| --- | --- |
+| Setting up Jira | Turn on **Atlassian directory** in the Jira setup form. |
+| Already connected | Go to **Settings** > **Integrations** > **Jira Service Management**. On the **Settings** tab, choose **Connect directory**. |
+
+Paste the ID or admin URL into **Atlassian organization ID** and the scoped key into **Organization admin API key**. Select **Connect Jira** for a new integration or **Verify and connect** for an existing one.
+
+June syncs users on the next Jira sync. To run it immediately, choose **Sync now** under **Atlassian directory**.
+
+<Frame caption="Once the directory is connected, you can sync users or manage the key from Settings.">
+  <img src="/images/integrations/jira-directory.png" alt="Atlassian directory marked Connected for company.atlassian.net with Sync now and Manage directory actions." />
+</Frame>
+
+<AccordionGroup>
+  <Accordion title="I already connected Confluence">
+    Set up the directory separately for Jira. If the sites belong to the same organization, the organization ID is the same. [Confluence](/integrations/confluence) also needs **Read groups** to check page access.
+  </Accordion>
+  <Accordion title="Directory verification failed">
+    Check that the selected Jira site belongs to the organization you entered. Verify that the admin key is current and has both [read permissions](https://developer.atlassian.com/cloud/admin/scopes/). The Jira service account's client secret goes under **Jira access**.
+  </Accordion>
+  <Accordion title="An assignee is missing">
+    Check that the person has access to this Jira site and that their verified Atlassian email matches their June employee email. Run **Sync now**, then check the **Assignee** mapping in **Ticket sync**.
+  </Accordion>
+  <Accordion title="How do I replace the key or disconnect the directory?">
+    Select **Manage directory**. To rotate the key, enter a replacement and choose **Save changes** before revoking the old one. **Disconnect directory** removes the saved key and stops user sync. Jira stays connected and June keeps existing employee records.
+  </Accordion>
+</AccordionGroup>
+
+## Ticket sync and project defaults
+
+Go to **Settings** > **Requests**, select a desk, and open [Ticket sync](/help-desk/ticket-sync). Each desk can route requests to multiple projects. Several desks can share one Jira project.
+
+| Setting | When it applies |
+| --- | --- |
+| **Default Project Key** and **Default Issue Type** in Jira Settings | The default desk can use these for handoffs until you configure Ticket sync. |
+| **Default routing** in Ticket sync | The desk uses its own fallback for unmatched categories. Pausing a project or excluding a category prevents automatic creation, even if the integration has a default project. |
+| **Project defaults** in Ticket sync | Issue types inherit creation timing, field mappings, and comment settings. You can override them for a specific type. |
+| **Automatically enrich tickets** in Webhooks | June adds [employee and device context](/agents/ticket-context) across tracked projects. The switch applies to the whole Jira connection. |
+
+<Note>
+  **Default Project Key** accepts comma-separated keys for enrichment. Use one key if you rely on default ticket creation, mentions, or assignments outside Ticket sync. Those paths expect a single project.
+</Note>
 
 ## Webhook Configuration
 
-Webhooks notify June when tickets are created, updated, or commented on, so June can respond in real time when triggered by mentions or assignments.
-
-### Step 1: Get Your Webhook URL
+Jira sends ticket and comment updates to June through a webhook. If June already shows **Webhook connected**, you can [update the JQL filter in Jira](#update-the-jql-filter) without registering again.
 
 <Steps>
-  <Step title="Access Webhook Settings">
-    1. In June, go to **Settings** > **Integrations** and select **Jira Service Management** under **Configured Integrations**
-    2. Under the **Webhooks** section, click **Register**
-    3. Copy the generated **Webhook URL**
+  <Step title="Copy the webhook URL from June">
+    Open **Settings** > **Integrations** > **Jira Service Management** > **Webhooks**. Select **Register** and copy the **Webhook URL**. If you already see a URL, use it.
+  </Step>
+  <Step title="Create the webhook in Jira">
+    As a Jira admin, open **Settings** > **System**. Under **Advanced**, select **Webhooks** > **Create a webhook**.
+
+    1. Name the webhook `June Integration` and paste the URL from June.
+    2. Generate a secret and keep it for the next step.
+    3. Set the [JQL filter](#update-the-jql-filter) to include the projects you want June to receive updates from.
+    4. Select **Created**, **Updated**, and **Deleted** for both **Issue** and **Comment** events.
+    5. Select **Create**.
+  </Step>
+  <Step title="Save the secret in June">
+    Return to **Webhooks** in June, paste the secret into **Webhook Secret**, and select **Save**. Check that the status changes to **Webhook connected**.
   </Step>
 </Steps>
 
-### Step 2: Create Webhook in Jira
+<Frame caption="Once connected, you can turn on ticket enrichment for tracked projects.">
+  <img src="/images/integrations/jira-webhooks.png" alt="June’s Webhooks tab showing Webhook connected, a link to the setup guide, the webhook URL, a saved secret, and Automatically enrich tickets turned on." />
+</Frame>
 
-<Steps>
-  <Step title="Access Jira System Settings">
-    1. Go to your Jira instance
-    2. Click the **Settings** gear icon at the top right corner of the page.
-    3. Navigate to **System** > **Webhooks**
-  </Step>
-  
-  <Step title="Create New Webhook">
-    1. Click **Create a webhook**
-    2. Configure the following settings:
-       - **Name**: `June Integration`
-       - **URL**: Paste the webhook URL from Step 1
-       - **Secret**: Generate a secure secret and save it for the next step.
+To check delivery, mention June's service account in a comment on a new ticket in a tracked project. June should reply on the ticket.
 
-  </Step>
-  
-  <Step title="Select Webhook Events">
-    Choose which events should trigger the webhook:
-    - `Issue created` - When new issues are created
-    - `Issue updated` - When issues are modified
-    - `Issue deleted` - When issues are deleted
-    - `Comment created` - When comments are added
-    - `Comment updated` - When comments are edited
-    - `Comment deleted` - When comments are deleted
-    
-    <Tip>
-    Use the **JQL Filter** field to limit which issues trigger webhooks. For example, `project = SUP` will only send webhooks for issues in the SUP project.
-    </Tip>
-  </Step>
-  
-  <Step title="Save Webhook">
-    Click **Create** to save the webhook configuration.
-  </Step>
-</Steps>
+### Update the JQL filter
 
-### Step 3: Save Webhook Secret in June
+[Edit the webhook in Jira](https://support.atlassian.com/jira-cloud-administration/docs/manage-webhooks/) to change which issues send updates to June. Adding a project in [Ticket sync](/help-desk/ticket-sync) leaves the Jira filter unchanged.
 
-<Steps>
-  <Step title="Complete Webhook Setup">
-    1. Return to the **Webhooks** section of June's Jira integration
-    2. Enter the webhook secret you generated in Jira
-    3. Click **Save**
-    4. The section shows **Webhook connected**, and June receives real-time updates
-    
-    <Check>
-    Test by creating a ticket in Jira and mentioning the June service account in a comment. June should respond within a few moments.
-    </Check>
-  </Step>
-</Steps>
+1. In Jira, open **Settings** > **System** > **Advanced** > **Webhooks**.
+2. Select the June webhook and choose **Edit**.
+3. Update the JQL filter and save. To include both Support and Hardware, use `project in (SUP, HW)`. Replace `SUP` and `HW` with your project keys and keep any other conditions you need.
+
+<Note>
+  An [empty JQL filter](https://developer.atlassian.com/cloud/jira/platform/webhooks/#restricting-your-events-to-a-subset-of-issues-via-jql) matches issues in every project. Specify project keys to limit what Jira sends to June.
+</Note>
 
 ## Issue type mapping
 
-Tell June that every ticket of a Jira issue type is a specific kind of request. June then handles those tickets as that request, without working out what each ticket is about.
+Map a Jira issue type to a June request type so June knows which approval process to start when someone assigns it a ticket.
 
-Managing integrations requires an admin. Go to **Settings** > **Integrations**, select **Jira Service Management** under **Configured Integrations**, and open **Issue type mapping**. The section lists each connected Jira project. Click **Edit**, make your changes, and click **Save changes**.
+As an integration admin, go to **Settings** > **Integrations** > **Jira Service Management** > **Webhooks**. Under **Issue type mapping**, choose **Edit** next to a project, make your changes, and choose **Save changes**.
 
-<Frame caption="Issue type mapping in Edit mode: two issue types, their fields, and the options of a product dropdown">
-  <img src="/images/integrations/jira-issue-type-mapping.png" alt="The Issue type mapping section with an Access request issue type mapped to Software access request and an AI limit increase request issue type mapped to AI limit increase request, each with a Justification field, a Required switch and an application or product field" />
+You can also edit these request fields in [Ticket sync](/help-desk/ticket-sync#map-fields). Changes to fields marked **Shared with Jira integration settings** appear in both places.
+
+<Frame caption="In Support, an Access request uses the reporter, a matched application and a required business justification.">
+  <img src="/images/integrations/jira-issue-type-mapping.png" alt="SUP project in edit mode. Access request maps to Software access request. The Application field has three matched options and Required is on for Business justification." />
 </Frame>
 
 ### What a mapping does
 
-A mapping pairs one Jira issue type with one June request type:
+A mapping pairs one Jira issue type with one June request type.
 
 | Request type | Use it for |
 |---|---|
 | **Software access request** | Tickets where an employee asks for access to an application. See [Access requests](/help-desk/access-requests). |
 | **AI limit increase request** | Tickets where an employee asks for a higher AI limit. Available when [AI limit requests](/help-desk/ai-limit-requests) are turned on for your organization. |
 
-When a ticket of a mapped issue type is assigned to June, June handles it as that request for one person, chosen by the **Requester field** (see [Fields you can set](#fields-you-can-set)). A ticket whose reporter isn't an active employee goes to IT when the requester field is **Reporter**.
+When someone assigns a mapped ticket to June, **Requester** determines who the request is for. If you use **Reporter** and June can't match the reporter to an active employee, the ticket goes to IT.
 
-Issue types with no mapping work as before: June reads the ticket and decides how to handle it.
+For issue types without a mapping, June reads the ticket and decides how to handle it.
 
 <Note>
   A mapping applies when a ticket is assigned to June. It does not apply when June is only mentioned on a ticket.
@@ -307,11 +336,10 @@ Issue types with no mapping work as before: June reads the ticket and decides ho
 
 | Field | What it does |
 |---|---|
-| **Requester field** | Who the request is for. The default is **Reporter**, Jira's reporter. You can instead pick a user field or a People field on that issue type's form. A ticket that leaves it empty goes to IT. |
+| **Requester** | Defaults to **Reporter**. You can also pick a user or People field on the Jira form. |
+| **Application** | Choose **Use ticket details** to read the summary and description, or select a Jira dropdown and match its options to applications in June. For an AI limit request, match the options to AI products. |
 | **Justification field** (optional) | The ticket field that holds the reason for the request. Only text fields on that issue type's own form are offered. |
 | **Required** | Turn it on and a ticket that leaves the justification field empty goes to IT. Turn it off and June uses the ticket's own text as the reason when the field is empty. |
-| **Application field** (optional) | A dropdown on the ticket that names the application. On an AI limit mapping it is called **Product field** and names the AI product. |
-| **Default application** | Every ticket of this issue type is for this one application. Choose it when you have no application field. On an AI limit mapping it is called **Default product**. |
 
 When the requester field names one active employee, the request is for that person. When you use a field other than **Reporter**, June sends the ticket to IT if the field:
 
@@ -324,7 +352,7 @@ June still creates the request, in the reporter's name, and sets it to **Waiting
 
 Filling in or changing the requester field after June has taken the ticket doesn't change who the request is for.
 
-Each option in the application dropdown is matched to an application in June. June suggests matches by name. A suggestion shows **Matched by name, not saved** until you click **Save changes**. Click **Review options** to see the list of options and change any match. For an option with no match, June works out the application from the ticket.
+June suggests application matches by name. Open **Review options** if the list is collapsed. Confirm each match and select **Save changes**. If the field is empty or has no single match, June uses the ticket details.
 
 When the requester changes the justification or the application on the ticket later, June uses the new value and adds an internal note to the request saying what changed. This applies until an access request or AI limit request is filed.
 
@@ -338,12 +366,12 @@ Next to an application you may see one of these warnings:
 
 ### Example
 
-Your service desk has a **Software Access Request** issue type. Its form has a **Business justification** paragraph field and an **Application** dropdown.
+The **Access request** form in Support has an **Application** dropdown and a **Business justification** paragraph field.
 
 1. Under **Issue type mapping**, click **Edit** on the project.
-2. Pair **Software Access Request** with **Software access request**.
-3. Set **Justification field** to **Business justification** and turn on **Required**.
-4. Set **Application field** to **Application**, then click **Review options** and check each match.
+2. Pair **Access request** with **Software access request**.
+3. Under **Application**, select the Jira **Application** field and check each match.
+4. Set **Justification field** to **Business justification** and turn on **Required**.
 5. Click **Save changes**.
 
 ### What the employee sees
@@ -353,6 +381,8 @@ When the ticket already says everything June needs, June files the request strai
 When something is missing, June asks the employee on the ticket. For example, an application with several access levels needs the employee to pick one. Approvals work as they do for any [access request](/help-desk/access-requests) or [AI limit request](/help-desk/ai-limit-requests).
 
 ## API Scopes Reference
+
+These scopes apply to the Jira service account. The optional [Atlassian directory](#atlassian-directory) uses a separate organization admin key.
 
 | Scope | Description | Required |
 |-------|-------------|----------|
@@ -383,7 +413,6 @@ When something is missing, June asks the employee on the ticket. For example, an
     **Solutions**:
     - The service account doesn't have access to the project
     - Add the service account to the project with at least "Browse Projects" permission
-    - Verify the project key is correct in any JQL filters
     - Check if the project has been archived or deleted
   </Accordion>
   
@@ -412,7 +441,7 @@ When something is missing, June asks the employee on the ticket. For example, an
     - Verify the webhook URL is correct in Jira settings
     - Ensure the webhook is enabled (not paused)
     - Confirm the webhook secret matches in both Jira and June
-    - Test without JQL filters to verify basic functionality
+    - Check that the [JQL filter in Jira](#update-the-jql-filter) includes the affected project.
     - Check Jira's webhook logs for delivery errors
   </Accordion>
   
@@ -444,27 +473,15 @@ When something is missing, June asks the employee on the ticket. For example, an
   </Accordion>
   
   <Accordion title="June doesn't act on assigned tickets">
-    **Possible Causes**:
-    - Webhook events for assignment changes not enabled
-    - Service account cannot be assigned tickets in the project
-    - Workflow restrictions preventing assignment
-    
-    **Solutions**:
-    - Ensure "Issue updated" webhook event is enabled
-    - Verify the service account has the correct role to be assigned tickets
-    - Check project workflow rules for assignment restrictions
+    1. In [Ticket sync](/help-desk/ticket-sync#choose-when-to-create), select the project and issue type. Check that the project is active and **Create requests in June** is set to **When assigned to June**.
+    2. If desks share the project, check which desk owns that issue type. An explicit rule takes priority over another desk's fallback.
+    3. Confirm the service account can be assigned tickets. In Jira, check that the webhook includes **Issue updated** and its JQL filter includes the project.
   </Accordion>
-  
-  <Accordion title="Closing a ticket in Jira doesn't close the request in June">
-    **Possible Causes**:
-    - The closed or canceled status is not in Jira's Done status category
-    - Webhook events for issue updates not enabled
-    - June still has work running on the request, such as an access request that has not finished
 
-    **Solutions**:
-    - In the project's workflow, set the status category of each closed and canceled status to Done, then publish the workflow
-    - Ensure "Issue updated" webhook event is enabled
-    - Look for June's internal note on the ticket, which says why the request stayed open
+  <Accordion title="Closing a ticket in Jira doesn't close the request in June">
+    If the desk uses Ticket sync, open the issue type's **Field mappings** and check that **Status** includes the Jira status you moved the ticket to. Otherwise, check that the closed or canceled status belongs to Jira's **Done** category.
+
+    Confirm the webhook includes **Issue updated**. If an access request is still running, check June's internal note on the ticket for the reason the request stayed open.
   </Accordion>
 
   <Accordion title="Tickets June creates show June as the reporter">
@@ -513,9 +530,11 @@ When something is missing, June asks the employee on the ticket. For example, an
 
 ## Next Steps
 
-Once your Jira integration is configured:
-
 <CardGroup cols={2}>
+  <Card title="Ticket sync" href="/help-desk/ticket-sync">
+    Route requests by desk, category, and Jira issue type
+  </Card>
+
   <Card title="Requests" href="/help-desk/requests">
     How June handles requests and hands them to IT
   </Card>
@@ -539,8 +558,3 @@ Need help with your Jira integration?
 
 - **Atlassian Documentation**: Review [Atlassian's OAuth 2.0 documentation](https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/) for additional details
 - **June Support**: Contact support for integration-specific assistance
-
-<Note>
-Once webhooks are configured, June responds to mentions and assignments as soon as Jira sends the events.
-</Note>
-

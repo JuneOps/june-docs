@@ -9,6 +9,7 @@ A request is one employee's IT issue, kept as a single timeline: what they asked
 
 - [Ticket context](/agents/ticket-context): on each new Jira ticket, a comment with the details IT needs about the people and devices involved, and links to the people and devices the ticket is about.
 - [Requests](/help-desk/requests): every employee IT issue from Slack or Jira, from June's first answer to IT's resolution.
+- [Ticket sync](/help-desk/ticket-sync) controls when a desk creates Jira tickets or June requests and which fields and comments stay in sync.
 - [Access requests](/help-desk/access-requests): an employee asks for app access, and June runs it through approval, grant and removal.
 - [AI limit requests](/help-desk/ai-limit-requests): an employee asks for a higher monthly Claude or ChatGPT limit, and approvers or IT decide.
 - [Knowledge Base](/help-desk/knowledge-base): connect Confluence or Google shared drives so June answers questions from your documents.
@@ -18,7 +19,7 @@ A request is one employee's IT issue, kept as a single timeline: what they asked
 Employees never create requests in the June web app. A request starts when:
 
 - **An employee messages June in Slack.** They DM June or tag @June in a channel June is in. One Slack thread is one request. If the employee asks about something else, June suggests starting a new chat.
-- **A Jira ticket is assigned to June.** If the reporter doesn't match an employee in June, June adds a comment on the ticket saying it couldn't start the request (internal in Jira Service Management projects; visible to anyone who can open the ticket elsewhere). See [Ticket context](/agents/ticket-context).
+- **A Jira ticket matches a desk rule.** In [Ticket sync](/help-desk/ticket-sync#choose-when-to-create), you can start requests when a ticket is assigned to June or when a new ticket is created. June needs to match the requester to an employee.
 - **June is mentioned on a Jira ticket and asked to do the work.** June always answers the comment. When the comment asks June to handle the ticket, for example to fix, investigate or provision something, June also starts a request and assigns the ticket to itself. A question or a status check gets an answer only. The person who mentions June must match an employee in June.
 
 ## What June does and what needs IT
@@ -27,7 +28,7 @@ Employees never create requests in the June web app. A request starts when:
 
 - Answers from your [runbooks](/agents/runbooks), your [Knowledge Base](/help-desk/knowledge-base) and its tools, and closes the request as **Done** when it delivers an answer. Under an answer in Slack, the employee can say whether it solved the problem: **Yes** records that it worked, **No** reopens the request and June keeps working.
 - Files an [access request](/help-desk/access-requests) or an [AI limit request](/help-desk/ai-limit-requests) when the employee asks for one, and runs it through your policy: approval, then the grant or the new limit, and for time-bound access, its removal. The request stays open until that finishes, and IT steps in only when the policy needs them.
-- Hands the request to IT when it can't solve it, and tells the employee "I've passed this to IT with what we covered and what I tried. You can keep replying here." June then investigates in the background and leaves its findings as internal notes. For a request that started in Slack, June also opens the Jira tracking ticket, if Jira is connected. If you have a Slack notifications channel, June posts a "Handed to IT" thread there.
+- Hands the request to IT when it can't solve it, and tells the employee "I've passed this to IT with what we covered and what I tried. You can keep replying here." June then investigates in the background and leaves its findings as internal notes. The desk's [ticket creation rules](/help-desk/ticket-sync#choose-when-to-create) determine whether handoff opens a Jira ticket. If you have a Slack notifications channel, June posts a "Handed to IT" thread there.
 - Reopens a request it closed when the employee writes again in the Slack thread. On a Jira ticket, a comment on a closed request doesn't reopen it: reopen the ticket in Jira. See [Comments and edits on the ticket](#comments-and-edits-on-the-ticket).
 
 **Needs IT:** replies, status changes and hand backs.
@@ -64,8 +65,8 @@ Each row in the list shows:
 | Status | What sets it |
 |---|---|
 | Open | A new request, IT handed it back to June, or the employee wrote again after June closed it. |
-| In progress | IT took over, an access request is running, or the employee answered a question from June. |
-| Waiting for employee | IT's reply was delivered, or the employee said June's answer didn't help. |
+| In progress | IT selected **Take over**, an access request is running, or the employee answered a question from June. |
+| Waiting for employee | IT chose **Send & wait for reply** and the reply was delivered, or the employee said June's answer didn't help. |
 | Waiting for IT | June handed the request to IT, an access or AI limit request needs IT, or its closed Jira ticket was reopened. |
 | Done | IT closed it, June delivered its answer, its access request was granted or rejected, or its Jira ticket was resolved. |
 | Canceled | IT canceled it, the employee canceled it through June, or its Jira ticket was canceled. |
@@ -84,35 +85,64 @@ A runbook action waiting for your approval appears on the **Approval** tab, the 
 
 ### Reply to the employee
 
-Use the **Reply** tab, which appears when the request came from Slack or Jira. If the request started in a channel thread, pick **Thread** or **DM**; June opens a DM if there isn't one. The line under the picker says who can see the reply. Click **Send reply**, or press Cmd/Ctrl+Enter.
+Select **Public**. On Slack requests, **Send to Slack** is on by default. If the request started in a channel, choose **Thread** or **DM**.
 
-To reply and close in one step, click **Send & mark done**. A closed request can't take a reply: change its status to reopen it first.
+Select the send arrow or press **Cmd/Ctrl+Enter** to send an update and keep the current status. To change the status with this reply, open **Send options** beside the arrow.
+
+- **Send & wait for reply** moves the request to **Waiting for employee** once the message is delivered.
+- **Send & mark done** closes the request and queues the reply.
+
+The same options apply to public replies in a thread. Reopen a closed request before replying.
+
+To leave a public update without messaging the employee in Slack, turn off **Send to Slack** for that comment and select **Add comment**. The request keeps its current owner and status. The comment can still appear in Jira if [comment sharing](/help-desk/ticket-sync#choose-who-sees-comments) is on.
+
+### Reply in a thread
+
+Hover over a comment and select **Reply in thread**. The original message appears above the composer at the bottom of the request. Choose **Internal** to discuss it with your team, or **Public** to reply to the employee. Replies to internal notes stay internal. Select the reply count to collapse or expand the thread.
+
+On a message from June, select **Ask June about this**. The team chat opens with the message quoted in an editable draft. Add your question and send it when you're ready.
+
+To change a comment you wrote, open **…** and choose **Edit comment** or **Delete comment**. While editing, compare your changes with the original above the composer. Select **Save** to update the [linked copies in Slack and Jira](/help-desk/ticket-sync#edit-or-delete-a-synced-comment). Press **Esc** to cancel and return to your previous draft. Deleting a comment keeps any replies together in the timeline.
 
 ### Take over from June
 
-When you reply to or change the status of a request June is handling, IT takes it over. The status becomes In progress and the timeline records the takeover. Your reply is the message the employee sees. Once it is delivered, the request moves to Waiting for employee.
+When you send the employee a reply on a request June is handling, IT takes over. The timeline records the handoff. Sending an update alone keeps the status unchanged. To leave June in charge, write an internal note or turn off **Send to Slack** for a public comment.
 
 ### Hand back to June
 
-On an IT-owned, active request, click **Hand back to June**, with an optional note. The request returns to Open with June handling it.
+Select **June** in the assignee menu or click **Hand back to June**. Add a private instruction if you want to guide the next step, then click **Hand back**. You can leave the instruction blank.
 
-If you add a note, the employee sees it with a line inviting them to keep talking to June in the thread or DM. Without a note, nothing is posted.
+The request returns to **Open**. June reviews the conversation, recent comments, field values and previous work, then continues with the employee if needed. The employee doesn't need to send another message. Existing approval requirements still apply.
 
-Hand back is unavailable when the request is closed, has an access or AI limit request attached, has no employee conversation (a Jira-only request), or while June is still investigating for IT.
+You can also [reassign a linked ticket in Jira](/help-desk/ticket-sync#reassign-a-linked-ticket). Both paths use the existing employee conversation.
+
+Hand back is unavailable for closed requests, requests without an employee conversation, and requests where IT still needs to resolve access or decide an AI limit increase. If June is working on the request for IT, wait for that work to finish.
 
 ### Internal notes
 
-Use the **Internal note** tab. The employee never sees notes in Slack. June also posts each note to the thread in your notifications channel, and to the Jira tracking ticket as an internal comment.
+Select **Internal**. June keeps internal notes out of the employee's Slack conversation and posts them to your team's notifications thread if configured.
 
-Jira hides internal comments from the reporter only in Jira Service Management projects. In other project types, anyone who can open the ticket can read your notes. This includes the reporter of a Jira-started request.
+With [Ticket sync](/help-desk/ticket-sync#choose-who-sees-comments), the **Internal notes** switch controls sharing with Jira Service Management. For software and business projects, internal notes stay in June.
+
+<Warning>
+  If the default desk uses Jira tracking without Ticket sync, June can also copy notes to the tracking ticket. Outside Jira Service Management, anyone who can open the Jira ticket can read those comments, including the reporter.
+</Warning>
 
 ### Ask June
 
 The **Ask June** tab is a private chat with June about this request, visible only to IT. It is read-only on a closed request, and hidden while an access request or AI limit request is still in progress, or an approval is waiting. Once a request's access request has finished and the request is open again with IT, Ask June is back beside the **Access** tab.
 
+After handoff, June can check connected systems and suggest up to three next steps. During this investigation, June leaves request fields and connected systems unchanged.
+
+Under **Suggested next steps**, select **Review plan** for a multi-step plan or **Draft in Ask June** for one action. Both open an editable draft. Send the review to check for missing information and required approvals. June only takes action when you ask, subject to your permissions and the usual approvals.
+
 ## Jira sync
 
-When a request has a Jira tracking ticket, June moves the ticket's status to match the request. Replies and notes are copied to the ticket as comments, each marked **Posted via June**. What the employee and June said before the handoff is added as one comment you can collapse.
+Open [Ticket sync](/help-desk/ticket-sync) to choose the Jira project, creation rules, field mappings, and comment settings for a desk. Issue types inherit project defaults unless you customize them. To sync assignees both ways, [connect the Atlassian directory](/integrations/jira#atlassian-directory) and map **Assignee**.
+
+### Default desk without Ticket sync
+
+When the default desk uses Jira tracking, June moves the ticket's status to match the request. Replies and notes are copied to the ticket as comments, each marked **Posted via June**. What the employee and June said before the handoff is added as one comment you can collapse.
 
 June sets the employee as the reporter of a tracking ticket it creates. This needs the **Modify Reporter** permission in the Jira project. Without it, the ticket shows June's service account as the reporter and names the employee in the description. See [Add Service Account to Projects](/integrations/jira#step-3-add-service-account-to-projects).
 
@@ -144,7 +174,7 @@ A request stays open when June still has work running on it: an access request t
 
 ### Comments and edits on the ticket
 
-This covers any Jira ticket tied to a request: a ticket assigned to June, and a tracking ticket June created for a request that started elsewhere.
+These rules apply to the default desk without Ticket sync. For a configured project, check [field mappings](/help-desk/ticket-sync#map-fields) and [comment settings](/help-desk/ticket-sync#choose-who-sees-comments) for the issue type.
 
 **Comments**
 
@@ -182,6 +212,7 @@ Editing the ticket's description updates the request's description for requests 
 
 ## Related
 
+- [Ticket sync](/help-desk/ticket-sync)
 - [Access requests](/help-desk/access-requests)
 - [AI limit requests](/help-desk/ai-limit-requests)
 - [Knowledge Base](/help-desk/knowledge-base)

@@ -59,6 +59,7 @@
             "pages": [
               "agents/ticket-context",
               "help-desk/requests",
+              "help-desk/ticket-sync",
               "help-desk/access-requests",
               "help-desk/ai-limit-requests",
               "help-desk/knowledge-base"

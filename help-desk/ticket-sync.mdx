@@ -1,0 +1,164 @@
+---
+title: 'Ticket sync'
+description: 'Choose which June requests become Jira tickets, which Jira tickets start requests, and what stays in sync.'
+---
+
+Open **Settings** > **Requests**, select a desk, and choose **Ticket sync**. Start with **Project defaults** for a Jira project. Each issue type inherits those settings until you change it.
+
+<Frame caption="Support is the default project for this desk. Device repairs go to Hardware, and how-to questions stay in June.">
+  <img src="/images/help-desk/ticket-sync-project-defaults.png" alt="Support project defaults with creation on handoff to IT, imports on assignment to June, and the desk’s routes expanded. Unmapped June categories go to Task. Unmapped Jira issue types stay in Jira." />
+</Frame>
+
+## Set up a project
+
+Before you start, [connect Jira](/integrations/jira#setup-process) and [register the webhook](/integrations/jira#webhook-configuration). Each time you add a project, check that the [webhook's JQL filter in Jira](/integrations/jira#update-the-jql-filter) includes it.
+
+<Steps>
+  <Step title="Choose a Jira project">
+    Select **Set up sync** next to Jira. Search by project name or key. To add another project later, open the project picker above **Project defaults**.
+  </Step>
+  <Step title="Choose what to sync">
+    Under **Project defaults**, use [Default routing](#choose-where-requests-and-tickets-go) to set the Jira ticket type, the June category, or both. You can save a default without adding individual issue types. To sync only specific issue types, select **Choose issue type**.
+  </Step>
+  <Step title="Check the defaults">
+    In **Project defaults**, choose [when to create tickets and requests](#choose-when-to-create), then review the fields and comments you want to share. Select **Add issue type** in the sidebar to add another type.
+  </Step>
+  <Step title="Review and enable sync">
+    Select **Review changes**. Check where tickets will go and who can see replies and internal notes. Choose **Enable sync** the first time or **Save changes** for later edits.
+  </Step>
+</Steps>
+
+## Choose when to create
+
+Set each direction independently. You can create tickets in just one direction and still sync updates both ways on linked tickets.
+
+| Setting | When a new ticket or request opens |
+|---|---|
+| **Auto-create tickets in Jira** | Choose **On request creation** to open a ticket immediately or **On handoff to IT** to wait until IT takes over. With **Off**, agents can still create tickets if you turn on **Allow manual creation**. |
+| **Create requests in June** | Choose **When assigned to June** to wait for assignment to June's service account or **Every new ticket** to import new tickets that match the rule. To stop imports for one issue type, select it and choose **Off**. |
+
+For [software access and AI limit mappings](/integrations/jira#issue-type-mapping), June starts work when someone assigns the ticket to June.
+
+## Choose where requests and tickets go
+
+### From June to Jira
+
+In **Project defaults** > **Category routes**, choose **Add route**. Select a June category and the Jira ticket type to create in this project. Each category has one destination on the desk.
+
+<Frame caption="In Support, a software access request opens an Access request and a sign-in problem opens an Incident.">
+  <img src="/images/help-desk/ticket-sync-category-routes.png" alt="Two category routes in Support. The separate Keep in June section excludes How-to question from sync across the desk." />
+</Frame>
+
+June checks the category first, then its parent. If neither has a route, June uses **Default Jira issue type** under **Default routing**. In Jira Service Management, this setting is **Default Jira request type**.
+
+- Choose a ticket type to make this project the desk's default. To move the default, open another project, select **Use this project…** and pick a type. Existing category routes stay in place.
+- Choose **Keep in June** to leave unmatched requests in June.
+- To exclude a specific category even when a default exists, use **Keep in June** > **Exclude category**. This also stops updates to existing links for that category across the desk.
+
+<Tip>
+  If a desk uses several projects, expand **Desk routes** to see all its routes together. In the example above, a device repair goes only to Hardware. A request with no matching route opens a Task in Support when June hands it to IT.
+</Tip>
+
+### From Jira to June
+
+Select an issue type and choose a **June category**. **Auto-classify from Jira** lets June choose a category from the ticket details. **Uncategorized** leaves it blank.
+
+<Frame caption="Access request inherits the timing for Support. Assigning one to June starts a software access request.">
+  <img src="/images/help-desk/ticket-sync-issue-type.png" alt="Access request selected in the sidebar with Inherits project defaults beside its name. The June category is Software access request." />
+</Frame>
+
+To send June requests back to this issue type, map a specific category. If several Jira Service Management request types share the issue type, choose the **Request type** to create.
+
+For issue types without a rule, set **Default June category** under **Project defaults**. Select **Keep in Jira** to skip them. When desks share a project, only one desk can set this default. A specific issue type rule on any desk takes precedence.
+
+For example, IT and Facilities both use Support. IT takes all unmatched issue types. If Facilities has a rule for Badge, a Badge ticket goes only to Facilities.
+
+## Map fields
+
+Under **Field mappings**, read each row from the June field on the left to its Jira field on the right. Two arrows mean edits sync both ways. A left arrow means June reads the value from Jira.
+
+<Frame caption="June takes the requester from Jira’s reporter. Application and Business justification have two-way mappings.">
+  <img src="/images/help-desk/ticket-sync-field-mappings.png" alt="Field mappings for Access request. All three application options match. An empty business justification sends the request to IT. Title, Description, Assignee, Status and Priority sync both ways." />
+</Frame>
+
+- **Requester** identifies the employee when June creates the request. Changing the Jira reporter later leaves the original requester in place.
+- **Application** can use the ticket summary and description or check a Jira field first. Select the match count to review the options. If the field is empty or has no single match, June uses the ticket details.
+- **Business justification** can use a Jira text field. Under **If empty**, choose **Use ticket details** or **Send to IT**.
+- **Assignee** matches accounts by verified email. If you see a warning, [connect the Atlassian directory](/integrations/jira#atlassian-directory) and sync users.
+- **Status** and **Priority** let you match values with different names. Choose **Add field mapping** to include another supported field.
+
+Fields marked **Shared with Jira integration settings** use the same [issue type mapping](/integrations/jira#issue-type-mapping) in both places. Editing it in either place updates both.
+
+## Reassign a linked ticket
+
+With **Assignee** sync on, assign an active ticket to June’s service account in Jira to [hand the request back to June](/help-desk/requests#hand-back-to-june). June picks up the existing employee conversation and reviews the latest synced details. You don’t need to mention June in a comment.
+
+Anyone who can assign the issue in Jira can hand it back to June, even without a June account. June confirms the assignment in Jira before resuming. Existing approval requirements still apply.
+
+To take a request back from June, both the person making the change and the new assignee need a verified email match and access to the desk. Switching between teammates only changes the owner.
+
+## Choose who sees comments
+
+For **Jira Service Management**, set **Public replies** and **Internal notes** separately. Requesters can see public replies. Only the team sees internal notes. Requests that started in Jira still use Jira as their reply channel.
+
+<Frame caption="This project shares public replies and keeps internal notes in June.">
+  <img src="/images/help-desk/ticket-sync-comments.png" alt="Comments settings with Public replies on and Internal notes off." />
+</Frame>
+
+For a **Jira software or business project**, turn on **Comments** to post new public June replies to the issue. Anyone with issue access can read them. Internal notes stay in June. Your team sees incoming Jira comments in June, except restricted comments.
+
+### Reply in a thread
+
+Select **Reply in thread** on a Jira issue comment. Choose **Jira** to reply on the issue or **Internal** to discuss it with your team. Neither option messages the employee in Slack.
+
+June groups Jira replies under the original comment when Jira provides the thread information. If Jira rejects a threaded reply, June can post a separate comment linking to the original. In Jira Service Management, an internal reply to a public comment syncs as a separate private note when **Internal notes** is on.
+
+Replying in a Jira thread alone does not ask June to respond. On an open Jira Service Management request that started in Jira and is still with June, a public follow-up from the requester can continue the conversation.
+
+On Slack requests, turning off [Send to Slack](/help-desk/requests#reply-to-the-employee) for a public comment leaves Jira sharing unchanged.
+
+### Edit or delete a synced comment
+
+Open **…** on your own reply or internal note in June and choose **Edit comment** or **Delete comment**. Once Slack delivers a reply, you can change it while the first Jira copy is still syncing. For comments already linked to Jira, June waits for Jira to confirm the change before updating the linked copies in Slack.
+
+Edits and deletions in Jira also update the linked comment in June. Older copies without a saved link stay unchanged.
+
+The connected Jira account needs [Edit own comments and Delete own comments](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-comments/) in the project. In the [Jira webhook](/integrations/jira#webhook-configuration), enable **Created**, **Updated**, and **Deleted** under **Comment**.
+
+## Pause or disconnect
+
+**Pause** stops creation and updates for the selected project while keeping its links and mappings. Choose **Resume**, review the changes, and select **Resume sync** to restart it.
+
+To disconnect, open the **…** menu beside **Pause**.
+
+- **Disconnect this project** removes one project. Review and save the change. With a single project, the option is **Disconnect project**.
+- **Disconnect all projects** removes this desk's rules and mappings for every project.
+
+Existing tickets, links, and the organization's Jira connection remain in place.
+
+## If something looks wrong
+
+<AccordionGroup>
+  <Accordion title="An issue type stopped following the project defaults">
+    A pencil beside an issue type means it has custom settings. Open it and use the reset arrow beside a setting to restore just that default. **Use project defaults** restores all inherited settings for the type.
+  </Accordion>
+  <Accordion title="A priority has a different name in Jira">
+    Open **Priority** and select the Jira value beside each June priority. If the choices vary by issue type, select the issue type first.
+
+    <Frame caption="June’s Urgent matches Highest in Jira, and Normal matches Medium.">
+      <img src="/images/help-desk/ticket-sync-priority.png" alt="Four priority pairs. Urgent maps to Highest, High to High, Normal to Medium, and Low to Low." />
+    </Frame>
+  </Accordion>
+  <Accordion title="A field is missing">
+    Check that the field is visible on a June category routed to this issue type. For **Application** and **Business justification**, check the [request type and Jira form fields](/integrations/jira#fields-you-can-set).
+  </Accordion>
+  <Accordion title="A new Jira ticket didn't start a request">
+    Check that the project is active, the issue type routes to this desk, and the ticket meets the creation timing. In Jira, check that the ticket matches the [webhook's JQL filter](/integrations/jira#update-the-jql-filter).
+  </Accordion>
+</AccordionGroup>
+
+## Related
+
+- [Requests](/help-desk/requests) to work on linked requests and reply to employees
+- [Jira](/integrations/jira#ticket-sync-and-project-defaults) for the connection defaults a desk uses before you configure Ticket sync
+- [Ticket context](/agents/ticket-context) to add employee and device details to Jira tickets
