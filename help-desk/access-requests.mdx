@@ -9,6 +9,8 @@ An access request is an employee asking for access to an app. June checks the em
 
 Employees ask in Slack, or by asking June in a Jira ticket assigned to June. The `/june access` form, the **Request access** card and approvals are Slack only.
 
+For Jira intake, map the issue type to **Software access request** in [Ticket sync](/help-desk/ticket-sync#map-fields). Check **Requester**, **Application**, and **Business justification**. The mapping supplies the details. The employee still has to meet the app's access policy.
+
 - **Send `/june access` or `/june-access` in a DM with June.** In a channel, June asks them to open a DM first.
 - **Ask June in plain words**, for example "I need Figma". June files the request only when the match is clear, using the employee's own reason and duration.
 - **Click Request access** on the card June shows in Slack when someone needs an app.
@@ -53,10 +55,10 @@ The policy's **Access requests** table shows these. The request's **Access** tab
 | Needs review | A step failed or couldn't proceed, such as a missing approver. IT decides what happens. |
 | Revoked | Access was removed. |
 | Rejected | An approver declined. |
-| Ineligible | Set when the request is created and the employee doesn't meet the policy's rules. The request goes to Waiting for IT. |
+| Ineligible | Set when the request is created and the employee doesn't meet the policy's rules. The request goes to Waiting for team. |
 | Cancelled (Canceled on the request) | The linked request was canceled before access was granted. Once access is granted, it can't be canceled until revoked. |
 
-The linked [request](/help-desk/requests) shows In progress while access is running and Waiting for IT when it needs a person. It becomes Done once access is granted or the access request is rejected. Revoking later doesn't reopen it.
+The linked [request](/help-desk/requests) shows In progress while access is running and Waiting for team when it needs a person. It becomes Done once access is granted or the access request is rejected. Revoking later doesn't reopen it.
 
 ## Work a request in June
 
@@ -64,7 +66,7 @@ Open **Requests**, then the request's **Access** tab, which shows each step. You
 
 **Who can do this:** Owners and Admins. Members can view requests on a policy but can't act on them. The Software Procurement role can't see access requests by default.
 
-A manual grant sends no Slack message to the person who will grant it. The request appears in Requests as **Waiting for IT**, under **Needs attention**, until someone clicks **Confirm access granted**. June doesn't detect manual grants.
+A manual grant sends no Slack message to the person who will grant it. The request appears in Requests as **Waiting for team**, under **Needs attention**, until someone clicks **Confirm access granted**. June doesn't detect manual grants.
 
 | To do this | Click | Result |
 |---|---|---|

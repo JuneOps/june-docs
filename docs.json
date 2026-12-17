@@ -18,7 +18,7 @@
   "colors": {
     "primary": "#020618",
     "light": "#07C983",
-    "dark": "#020618"
+    "dark": "#00875A"
   },
   "favicon": "/favicon.svg",
   "navigation": {
@@ -59,6 +59,7 @@
             "pages": [
               "agents/ticket-context",
               "help-desk/requests",
+              "help-desk/desks",
               "help-desk/ticket-sync",
               "help-desk/access-requests",
               "help-desk/ai-limit-requests",

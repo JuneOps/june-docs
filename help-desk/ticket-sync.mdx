@@ -3,7 +3,9 @@ title: 'Ticket sync'
 description: 'Choose which June requests become Jira tickets, which Jira tickets start requests, and what stays in sync.'
 ---
 
-Open **Settings** > **Requests**, select a desk, and choose **Ticket sync**. Start with **Project defaults** for a Jira project. Each issue type inherits those settings until you change it.
+Open **Settings** > **Requests**, select a [desk](/help-desk/desks), and choose **Ticket sync**. Start with **Project defaults** for a Jira project. Each issue type inherits those settings until you change it.
+
+To set up sync, you need **Manage desks** and **Manage organization settings**. Editing fields shared with the Jira integration also requires **Manage Integrations**.
 
 <Frame caption="Support is the default project for this desk. Device repairs go to Hardware, and how-to questions stay in June.">
   <img src="/images/help-desk/ticket-sync-project-defaults.png" alt="Support project defaults with creation on handoff to IT, imports on assignment to June, and the desk’s routes expanded. Unmapped June categories go to Task. Unmapped Jira issue types stay in Jira." />
@@ -82,12 +84,29 @@ Under **Field mappings**, read each row from the June field on the left to its J
 </Frame>
 
 - **Requester** identifies the employee when June creates the request. Changing the Jira reporter later leaves the original requester in place.
-- **Application** can use the ticket summary and description or check a Jira field first. Select the match count to review the options. If the field is empty or has no single match, June uses the ticket details.
+- **Application** identifies the app for a software access request. **Product** identifies the AI tool for a limit increase. Choose **Use ticket details** or match options from a Jira field. See [Choose a fallback](#choose-a-fallback).
 - **Business justification** can use a Jira text field. Under **If empty**, choose **Use ticket details** or **Send to IT**.
 - **Assignee** matches accounts by verified email. If you see a warning, [connect the Atlassian directory](/integrations/jira#atlassian-directory) and sync users.
 - **Status** and **Priority** let you match values with different names. Choose **Add field mapping** to include another supported field.
 
 Fields marked **Shared with Jira integration settings** use the same [issue type mapping](/integrations/jira#issue-type-mapping) in both places. Editing it in either place updates both.
+
+### Choose a fallback
+
+Open the issue type and find **Application** or **Product**. Under **If empty**, choose what June should do when the source has no value.
+
+| Source | How June chooses the app or product |
+|---|---|
+| **Use ticket details** | June reads the summary and description first. Choose **Set default** to supply a fallback if the ticket doesn't identify one. |
+| A Jira dropdown | Select the match count to pair Jira options with June apps or products. If Jira reports an empty selection, use **Ticket details** or choose a specific default. |
+
+An unmatched option, multiple selections, or a field June can't read is different from an empty dropdown. June won't silently substitute the default. Check the field and its option matches before retrying.
+
+## When a request moves
+
+Changing a category can change where a new ticket will go. A linked ticket stays in its original Jira project.
+
+When you [move a request to another desk](/help-desk/requests#move-a-request), June pauses sync for the previous desk's link. The transfer doesn't move the Jira issue or give the new desk permission to send comments to it. Check **Linked ticket** on the request before sharing another update.
 
 ## Reassign a linked ticket
 
@@ -150,7 +169,10 @@ Existing tickets, links, and the organization's Jira connection remain in place.
     </Frame>
   </Accordion>
   <Accordion title="A field is missing">
-    Check that the field is visible on a June category routed to this issue type. For **Application** and **Business justification**, check the [request type and Jira form fields](/integrations/jira#fields-you-can-set).
+    Check that the field is visible on a June category routed to this issue type. For **Application**, **Product**, and **Business justification**, check the [request type and Jira form fields](/integrations/jira#fields-you-can-set).
+  </Accordion>
+  <Accordion title="I can't move or delete a category">
+    Open **Category routes** and check the incoming Jira issue types, including paused projects. Remove or change rules that refer to the category. A subcategory may inherit a different route under a new parent. [Check the desk settings](/help-desk/desks#choose-what-june-collects) before trying again.
   </Accordion>
   <Accordion title="A new Jira ticket didn't start a request">
     Check that the project is active, the issue type routes to this desk, and the ticket meets the creation timing. In Jira, check that the ticket matches the [webhook's JQL filter](/integrations/jira#update-the-jql-filter).

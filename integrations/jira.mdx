@@ -309,7 +309,7 @@ Map a Jira issue type to a June request type so June knows which approval proces
 
 As an integration admin, go to **Settings** > **Integrations** > **Jira Service Management** > **Webhooks**. Under **Issue type mapping**, choose **Edit** next to a project, make your changes, and choose **Save changes**.
 
-You can also edit these request fields in [Ticket sync](/help-desk/ticket-sync#map-fields). Changes to fields marked **Shared with Jira integration settings** appear in both places.
+If **Issue type mapping** is hidden in Webhooks, go to **Settings** > **Requests**, choose the desk, and open [Ticket sync](/help-desk/ticket-sync#map-fields). Select the project and issue type. Fields marked **Shared with Jira integration settings** use the same saved mapping in both places.
 
 <Frame caption="In Support, an Access request uses the reporter, a matched application and a required business justification.">
   <img src="/images/integrations/jira-issue-type-mapping.png" alt="SUP project in edit mode. Access request maps to Software access request. The Application field has three matched options and Required is on for Business justification." />
@@ -337,7 +337,7 @@ For issue types without a mapping, June reads the ticket and decides how to hand
 | Field | What it does |
 |---|---|
 | **Requester** | Defaults to **Reporter**. You can also pick a user or People field on the Jira form. |
-| **Application** | Choose **Use ticket details** to read the summary and description, or select a Jira dropdown and match its options to applications in June. For an AI limit request, match the options to AI products. |
+| **Application** or **Product** | Choose **Use ticket details** to read the summary and description, or match a Jira dropdown to June applications for access requests or AI products for limit increases. You can [set a fallback](/help-desk/ticket-sync#choose-a-fallback) for an empty source. |
 | **Justification field** (optional) | The ticket field that holds the reason for the request. Only text fields on that issue type's own form are offered. |
 | **Required** | Turn it on and a ticket that leaves the justification field empty goes to IT. Turn it off and June uses the ticket's own text as the reason when the field is empty. |
 
@@ -348,11 +348,11 @@ When the requester field names one active employee, the request is for that pers
 - names someone who isn't an active employee in June, or
 - is no longer on the ticket.
 
-June still creates the request, in the reporter's name, and sets it to **Waiting for IT**. It files no access or limit request. It says why in a note on the request and in a comment on the Jira ticket, for example: "June couldn't tell who this request is for: … It's with IT as REQ-…".
+June still creates the request, in the reporter's name, and sets it to **Waiting for team**. It files no access or limit request. It says why in a note on the request and in a comment on the Jira ticket, for example: "June couldn't tell who this request is for: … It's with IT as REQ-…".
 
 Filling in or changing the requester field after June has taken the ticket doesn't change who the request is for.
 
-June suggests application matches by name. Open **Review options** if the list is collapsed. Confirm each match and select **Save changes**. If the field is empty or has no single match, June uses the ticket details.
+June suggests application matches by name. Open **Review options** if the list is collapsed. Confirm each match and select **Save changes**. A default for an empty dropdown applies only when Jira confirms the field is blank. If an option has no match, check the mapping.
 
 When the requester changes the justification or the application on the ticket later, June uses the new value and adds an internal note to the request saying what changed. This applies until an access request or AI limit request is filed.
 
@@ -490,7 +490,7 @@ These scopes apply to the Jira service account. The optional [Atlassian director
     - The employee has no Jira account, or June has not matched one to them yet
 
     **Solutions**:
-    - Grant **Modify Reporter** to the service account in the project. See [Add Service Account to Projects](#step-3-add-service-account-to-projects)
+    - Grant **Modify Reporter** to the service account in the project. See [Add Service Account to Projects](#step-3:-add-service-account-to-projects)
     - Tickets created before the change keep their reporter. New tickets show the employee
   </Accordion>
 

@@ -14,7 +14,7 @@ Connect Slack so June can post IT notifications, start a thread for each request
 ## What June does in Slack
 
 - **Notifications.** June posts alerts and updates to the notifications channel you pick.
-- **Request threads.** When a request needs IT or an approval, June starts a thread for it in the notifications channel. The employee's messages and screenshots show up there, and IT can @June in the thread to work on the request.
+- **Request threads.** When a request needs IT, June can start a thread in the [team's Slack channel](#route-request-threads). The employee's messages and screenshots can appear there. Your team can tag @June in that thread to work on the request.
 - **Approvals.** June sends approval requests to approvers in Slack. When an approver rejects one, June asks them why and passes the reason on to the employee.
 - **Help for June users.** People with a June account, usually your IT team, can DM June or @June in the channels you pick to get IT work done.
 - **Help for employees.** Employees can DM June or @June in the channels you pick for their own IT help, such as software access, more AI usage, or a laptop problem.
@@ -59,6 +59,18 @@ Connect Slack so June can post IT notifications, start a thread for each request
   </Step>
 </Steps>
 
+### Route request threads
+
+Go to **Settings** > **Requests** and select a [desk](/help-desk/desks). Pick a **Slack channel** beside the desk name and select **Save**. To send one kind of request to a different team, open its category and choose a channel there.
+
+June checks the category's channel first, then its parent's channel, then the desk's channel. Only the default desk with **Everyone can view** can fall back to the workspace notifications channel. If there's no matching channel, the request stays in June without a Slack thread for the team.
+
+<Warning>
+  Choose a channel whose members should see the request. A restricted desk in June doesn't restrict who can read messages already posted in Slack.
+</Warning>
+
+If a [transfer](/help-desk/requests#move-a-request) sends a request to a different channel, June stops posting updates to the old team thread. New updates go to the new channel. The employee can keep using their original conversation.
+
 ## Step 3: Choose where June helps people
 
 Under **Slack Settings**, **June users** and **Employees** each have two settings:
@@ -68,7 +80,7 @@ Under **Slack Settings**, **June users** and **Employees** each have two setting
 | **Direct messages** | People can DM June. |
 | **Channels** | Where people can @June. Choose **None**, pick the channels, or for employees, choose **Any channel June is in**. Everyone in a channel can see June's replies there. |
 
-Both settings start off for both groups. Until you turn on direct messages or pick a channel, June doesn't take requests from that group in Slack. IT can always reply in a request thread in the notifications channel, whatever you choose here.
+Both settings start off for both groups. Until you turn on direct messages or pick a channel, June doesn't take requests from that group in Slack. These settings are separate from the team's request threads.
 
 A few things to know:
 
@@ -114,6 +126,7 @@ Some June updates need a permission your Slack connection doesn't have yet. When
 
 <AccordionGroup>
   <Accordion title="Notifications don't show up">
+    - For a missing request thread, check the category and [desk channel](#route-request-threads). A restricted desk needs its own channel or a category channel.
     - Check that a notifications channel is picked under **Slack Settings**.
     - Make sure June is in that channel. In Slack, type `/invite @June` in the channel.
     - Check that the integration shows as **Connected**. If it doesn't, open the integration's menu and click **Reconnect**.
