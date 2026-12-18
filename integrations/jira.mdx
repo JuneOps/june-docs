@@ -4,7 +4,7 @@ title: 'Jira Integration'
 description: 'Connect Jira to June, configure webhooks, and sync assignees through the Atlassian directory.'
 icon: '/images/jira_logo.png'
 ---
-Connect Jira so June can triage tickets, reply to employees, and hand requests to IT. To keep assignees in sync, connect the [Atlassian directory](#atlassian-directory) during setup or later.
+Connect Jira so June can triage tickets, reply to employees, and hand requests to IT. New Jira connections require [Atlassian directory sync](#atlassian-directory). Existing connections keep their current settings.
 
 <Info>
 June skips your existing Jira backlog. Use [Ticket sync](/help-desk/ticket-sync) to choose which new tickets become requests. You can also mention June in a comment.
@@ -15,7 +15,7 @@ June skips your existing Jira backlog. Use [Ticket sync](/help-desk/ticket-sync)
 - Create a service account in Atlassian Admin
 - Generate OAuth 2.0 credentials for secure API access
 - Configure the June integration
-- Optionally sync assignees through the Atlassian directory
+- Sync Jira users through the Atlassian directory
 - Set up webhooks so June can respond to ticket events
 - Learn how to trigger June to act on tickets
 
@@ -183,14 +183,10 @@ The service account needs access to each Jira project you want to integrate with
     In June, go to **Settings** > **Integrations** and select **Jira Service Management**. Under **Jira access**, enter the **Client ID** and **Client Secret** from step 2.
   </Step>
 
-  <Step title="Choose whether to sync assignees">
-    For two-way assignee sync, turn on **Atlassian directory** and enter your [organization ID and admin API key](#atlassian-directory). You can leave this off and connect the directory later.
+  <Step title="Connect the Atlassian directory">
+    Under **Atlassian directory**, enter your [organization ID and scoped admin API key](#get-the-directory-credentials). You can also paste the organization's Atlassian admin URL in the ID field.
 
-    <Frame caption="Jira access uses your service account. The optional directory uses an organization admin key.">
-      <img src="/images/integrations/jira-setup.png" alt="Jira setup with Client ID and Client Secret under Jira access. The Atlassian directory switch is on, revealing the organization ID and admin API key fields." />
-    </Frame>
-
-    Select **Connect Jira**. If Jira connects but directory verification fails, Jira stays connected. Retry from **Settings** on the integration.
+    Select **Connect Jira**. June verifies the service account and directory before saving the connection. If verification fails, correct the credentials on this form and try again.
   </Step>
 
   <Step title="Choose a default project (optional)">
@@ -222,8 +218,8 @@ June matches employees to Jira accounts by verified email. With **Assignee** map
 
 | Jira connection | Where to start |
 | --- | --- |
-| Setting up Jira | Turn on **Atlassian directory** in the Jira setup form. |
-| Already connected | Go to **Settings** > **Integrations** > **Jira Service Management**. On the **Settings** tab, choose **Connect directory**. |
+| Setting up Jira | Find **Atlassian directory** below **Jira access** in the setup form. |
+| Already connected without a directory | Go to **Settings** > **Integrations** > **Jira Service Management**. On the **Settings** tab, choose **Connect directory**. |
 
 Paste the ID or admin URL into **Atlassian organization ID** and the scoped key into **Organization admin API key**. Select **Connect Jira** for a new integration or **Verify and connect** for an existing one.
 
@@ -244,7 +240,9 @@ June syncs users on the next Jira sync. To run it immediately, choose **Sync now
     Check that the person has access to this Jira site and that their verified Atlassian email matches their June employee email. Run **Sync now**, then check the **Assignee** mapping in **Ticket sync**.
   </Accordion>
   <Accordion title="How do I replace the key or disconnect the directory?">
-    Select **Manage directory**. To rotate the key, enter a replacement and choose **Save changes** before revoking the old one. **Disconnect directory** removes the saved key and stops user sync. Jira stays connected and June keeps existing employee records.
+    Select **Manage directory**. To rotate the key, enter a replacement and choose **Save changes** before revoking the old one.
+
+    New Jira connections require directory sync to stay on. For older connections with optional sync, **Disconnect directory** removes the saved key and stops user sync. Jira stays connected and June keeps existing employee records.
   </Accordion>
 </AccordionGroup>
 
@@ -382,7 +380,7 @@ When something is missing, June asks the employee on the ticket. For example, an
 
 ## API Scopes Reference
 
-These scopes apply to the Jira service account. The optional [Atlassian directory](#atlassian-directory) uses a separate organization admin key.
+These scopes apply to the Jira service account. The [Atlassian directory](#atlassian-directory) uses a separate organization admin key.
 
 | Scope | Description | Required |
 |-------|-------------|----------|
@@ -401,7 +399,7 @@ These scopes apply to the Jira service account. The optional [Atlassian director
     **Symptoms**: Error message stating no Jira instances are accessible
     
     **Solutions**:
-    - Ensure the service account has been granted access to at least one Jira site
+    - For a new connection, use a service account with access to a single Jira site so June can verify its directory
     - Verify the OAuth scopes include `read:jira-work`
     - Check that the service account is active and not disabled
     - Update the Client ID and Client Secret under **Connection Settings** in June, then select **Test Connection**
