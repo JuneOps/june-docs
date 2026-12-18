@@ -7,32 +7,44 @@ When a ticket arrives in the Jira project June tracks, June adds an internal not
 
 June finds that person from the ticket's title, an @-mention or an email address. When it's less sure, it marks them "please confirm". When it can't tell, it says so rather than guess. If June later works out who the ticket is for, or that it's for someone else, it adds a short follow-up. The ticket also shows on that person's page in June.
 
-The note is internal, so requesters don't see it. June adds notes only in Jira Service Management projects.
+June adds these internal notes only in Jira Service Management projects. Requesters can't see them. To create June requests from Jira tickets or sync fields and replies, set up [Ticket sync](/help-desk/ticket-sync) for the desk.
 
 ## Turn it on
 
-**Who can do this:** Admin and Owner.
+You need permission to manage the Jira integration in June.
 
 <Steps>
   <Step title="Connect Jira and register the webhook">
-    Follow [Jira](/integrations/jira) to connect Jira, then [register the webhook](/integrations/jira#webhook-configuration) with a JQL filter that includes your IT project.
+    [Connect Jira](/integrations/jira#setup-process), [register the webhook](/integrations/jira#webhook-configuration), and save its secret in June. In Jira, check that the webhook's JQL filter includes the projects you want to track.
   </Step>
   <Step title="Enter the project key">
-    Under **Settings** > **Integrations** > **Jira**, enter your IT project's key in **Default Project Key**, for example `IT`.
+    In June, open **Settings** > **Integrations** > **Jira Service Management**. On the **Settings** tab, choose **Edit**, enter the project key in **Default Project Key**, and select **Save**.
+
+    You can track several projects with comma-separated keys. If you also rely on the default project for ticket creation, mentions, or assignments outside Ticket sync, [check how project defaults work](/integrations/jira#ticket-sync-and-project-defaults) first.
+  </Step>
+  <Step title="Check enrichment">
+    Open **Webhooks** and check that the status says **Webhook connected**. Turn on **Automatically enrich tickets** if it's off.
   </Step>
 </Steps>
 
-To turn it off, switch off **Automatically enrich tickets** in the **Webhooks** section of the Jira integration page.
+<Frame caption="Enrichment is on for tracked projects.">
+  <img src="/images/integrations/jira-webhooks.png" alt="June's Webhooks tab showing Webhook connected and Automatically enrich tickets turned on." />
+</Frame>
+
+The switch applies to all tracked projects on this Jira connection. Turning it off leaves the desk's ticket creation and field mappings in place.
 
 ## If something looks wrong
 
 <AccordionGroup>
   <Accordion title="A note is missing or names the wrong person">
-    Check the project key and the webhook's JQL filter. Announcements and closed tickets get no note. For the person, put their full name in the title, @-mention them, or include their email address. June matches the reporter by email, then by full name, so make sure the Jira account's email is visible or its name matches your directory.
+    Check that the project is listed in **Default Project Key** in June and the ticket matches the [webhook's JQL filter in Jira](/integrations/jira#update-the-jql-filter). Announcements and closed tickets get no note.
+
+    Include the person's full name in the title, @-mention them, or include their email address. June matches the reporter by email, then by full name, so make sure the Jira account's email is visible or its name matches your directory.
   </Accordion>
 </AccordionGroup>
 
 ## Related
 
 - [Jira](/integrations/jira) for setup
+- [Ticket sync](/help-desk/ticket-sync) for project routing, field mappings and comments
 - [Requests](/help-desk/requests) for requests June hands to IT

@@ -1,0 +1,95 @@
+---
+title: 'Desks'
+description: 'Route requests to the right team, share a queue, and set reply and resolution targets.'
+---
+
+A desk is a team's request queue. Start with **IT**, the default desk. Add a category when the same team handles another kind of work. Add a desk when a different team needs its own queue, access rules, or service targets.
+
+## Set up a desk
+
+<Steps>
+  <Step title="Choose the team">
+    Open **Settings** > **Requests**. Select **IT** to edit your default desk. To start another queue, choose **New desk**, enter a name, describe **What belongs here**, and select **Add desk**.
+
+    June uses the desk's guidance to route requests and decide when to hand them to the team. Include what the team handles and which exceptions belong elsewhere.
+  </Step>
+  <Step title="Choose who can work on requests">
+    Open **Everyone** or **Only people added** beside the desk name. Choose [who can see the queue](#share-a-desk), then add the people who will answer requests as **Agents**.
+  </Step>
+  <Step title="Give June routing instructions">
+    In **Categories**, choose **Add category**. Use the **+** beside a category to add a subcategory. Add owners and describe when each person should get the request. A subcategory can inherit its parent's owners and fields.
+  </Step>
+  <Step title="Test the route">
+    Choose **Try a request** below the desk list. Enter a message the way an employee would write it and select **Try**. Check the proposed desk, category, priority, assignee, and fields. This preview creates no ticket and contacts no one.
+  </Step>
+</Steps>
+
+## Share a desk
+
+**Everyone can view** gives workspace members read access. **Only people added** limits access to the people and roles you select. Search for a person or role, choose an access level beside their name, and select **Add**.
+
+<Frame caption="The Help desk role can work on requests. Agents from other desks can transfer requests here without seeing the queue.">
+  <img src="/images/help-desk/desk-access.png" alt="Only people added is selected. Transfers are on, the Help desk role has Agent access, and Members have Viewer access." style={{ maxWidth: '480px', width: '100%', margin: '0 auto' }} />
+</Frame>
+
+| Access level | What they can do |
+|---|---|
+| **Viewer** | Read requests and activity on this desk. |
+| **Agent** | Also reply, edit fields, assign requests, change status, and [move requests](#accept-transfers-from-other-desks). |
+| **Desk admin** | Also manage this desk's access, categories, fields, priorities, and working hours. |
+
+If someone has several roles, their highest desk access applies. An individual setting takes precedence over role shares. On the default **IT** desk, Owners and Admins start as desk admins and Members start as viewers.
+
+<Warning>
+  **Manage desks** in [Settings > Roles](/admin/roles) gives access to every desk, including restricted desks. It also allows creating and deleting desks. To put someone in charge of just one queue, make them a **Desk admin** on that desk.
+</Warning>
+
+To configure [Slack routing](/integrations/slack#route-request-threads) or [Ticket sync](/help-desk/ticket-sync), you need both **Manage desks** and **Manage organization settings**.
+
+## Accept transfers from other desks
+
+Open the access menu on the **receiving** desk. **Accept transfers from other desks** is on by default.
+
+| Setting | Who can send requests here |
+|---|---|
+| **On** | Anyone who can work on the sending desk. They can see this desk's name in the move menu, even if the queue is restricted. |
+| **Off** | Only people who can work on both desks. |
+
+Transferring a request never grants access to the receiving desk. A viewer on the sending desk can't transfer requests. See [Move a request](/help-desk/requests#move-a-request) for what changes after a transfer.
+
+<Tip>
+  For a restricted queue, review both the transfer switch and the [team's Slack channel](/integrations/slack#route-request-threads). The first determines who can send work to the queue. The channel determines where the team sees updates.
+</Tip>
+
+## Choose what June collects
+
+Open **Fields** to set a field's default source. Open a category's **Request fields** to change how June collects it for that category.
+
+| Source | What happens |
+|---|---|
+| **From conversation** | June fills in the value when the employee supplies it. Missing details can stay blank. |
+| **Ask if needed** | June asks for missing information when it needs it to proceed. |
+| **Filled by IT** | A teammate supplies the value. |
+| **Live data** | June looks up a value from the configured source. |
+
+Starter fields default to **From conversation**, including **Business justification** and **People**. Some categories use **Ask if needed** for specific fields. Available sources depend on the field type.
+
+The default desk includes [Software access request](/help-desk/access-requests) and [AI limit increase request](/help-desk/ai-limit-requests). These categories connect to June's policy workflows and can't be deleted. Choosing a category alone doesn't grant access or raise a limit.
+
+<Tip>
+  Before deleting a category, move its subcategories and remove any [Ticket sync routes](/help-desk/ticket-sync#choose-where-requests-and-tickets-go) that use it. Paused rules count too. If moving a subcategory would change where Jira tickets go, update the route first.
+</Tip>
+
+## Set service targets
+
+Under **Priorities**, open a priority and set targets for **First reply**, **Next reply**, and **Resolution**. Choose the working hours and time zone that count toward those targets. Other desks use the default desk's targets and hours until you customize them.
+
+You can also choose how long to wait for an employee to reply. With a follow-up period set, June checks in halfway through and closes the request at the end. A later reply reopens it.
+
+In **Requests**, open **Request insights** and expand **Desk details**. **Service targets** shows how often the team met each target. Select **Overdue now** or **Paused now** to see the matching requests when available.
+
+## If a desk is missing
+
+- **Requests** appears in the sidebar when you can see at least one desk. A destination marked **Transfer only** doesn't give you access to its queue.
+- **Settings** > **Requests** appears when you can administer a desk or have **Manage desks**. If you can work on requests but can't edit settings, ask a desk admin to check your access.
+- You can rename the default desk. If you delete another desk, its requests return to the default desk and its categories are removed.
